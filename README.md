@@ -1,2 +1,3 @@
 # novice
-Practise myself
+Practise python3 
+
