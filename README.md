@@ -1,7 +1,7 @@
 # 微光日記｜心情語錄 GitHub Pages
 
 一個不需要後端、可免費部署在 GitHub Pages 的繁體中文正能量語錄網站。
-
+AI 練習檔案, 不做任何負責
 ## 功能
 - 每日一句：每日自動輪替，GitHub Actions 每天更新 `data/daily.json`。
 - 搜尋：即時搜尋語錄文字、作者與分類。
