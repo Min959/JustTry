@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <meta name="description" content="每日一則正能量心情語錄，收藏喜歡的句子，分享給重要的人。">
+  <title>微光日記｜心情語錄</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="微光日記首頁"><span class="brand-mark">✦</span><span>微光日記</span></a>
+    <nav aria-label="主要導覽"><a href="#today">每日語錄</a><a href="#explore">探索語錄</a><a href="#favorites">我的收藏</a></nav>
+    <span class="top-note">A little light, every day.</span>
+  </header>
+
+  <main>
+    <section class="hero" id="today">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> DAILY MOMENT · 每日一則</div>
+      <h1>把一點光，<em>留給今天。</em></h1>
+      <p class="hero-copy">在忙碌的日子裡，停下來讀一句話。<br class="desktop-only">願這些文字，陪你找回前進的力量。</p>
+      <article class="daily-card">
+        <div class="card-top"><span class="pill">今日正能量</span><span class="date-label" id="today-date">載入日期中…</span></div>
+        <div class="quote-mark">“</div>
+        <blockquote id="daily-text">正在為你準備今天的一句話…</blockquote>
+        <div class="quote-meta"><span id="daily-author">— 微光日記</span><span class="tiny-spark">✧</span></div>
+        <div class="card-actions">
+          <button class="button button-primary" id="daily-share" type="button">↗ 分享這句</button>
+          <button class="button button-quiet" id="daily-favorite" type="button">♡ 收藏</button>
+          <button class="icon-button" id="daily-copy" type="button" aria-label="複製今日語錄" title="複製">▢</button>
+        </div>
+      </article>
+      <div class="hero-foot"><span>✧</span> 不必急著成為誰，先好好成為自己。</div>
+    </section>
+
+    <section class="section" id="explore">
+      <div class="section-heading">
+        <div><div class="eyebrow">FIND YOUR WORDS</div><h2>找到此刻需要的力量</h2></div>
+        <span class="result-count" id="result-count">共 0 則語錄</span>
+      </div>
+      <div class="search-row">
+        <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="搜尋關鍵字，例如：勇氣、相信、重新開始" autocomplete="off"><kbd>⌘ K</kbd></label>
+        <button class="filter-button active" id="all-filter" type="button">全部語錄</button>
+        <button class="filter-button" id="favorites-filter" type="button">♡ 我的收藏</button>
+      </div>
+      <div class="quote-grid" id="quote-grid" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state" hidden><span>☾</span><strong>還沒有找到這樣的句子</strong><p>試試其他關鍵字，或先收藏喜歡的語錄。</p></div>
+    </section>
+
+    <section class="contribute">
+      <div><div class="eyebrow">YOUR WORDS MATTER</div><h2>也把你的光，寫下來。</h2><p>新增自己的句子，只會儲存在目前這台裝置，不會公開到網站。</p></div>
+      <form id="add-form"><label class="sr-only" for="own-quote">輸入你的語錄</label><textarea id="own-quote" maxlength="160" placeholder="寫下一句想送給自己的話…" required></textarea><div class="form-bottom"><span id="char-count">0 / 160</span><button class="button button-primary" type="submit">＋ 新增到我的語錄</button></div></form>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span><span>微光日記</span></a><p>願每一句溫柔的提醒，都成為你生活裡的小小光源。</p><small>© <span id="year"></span> 微光日記 · Made with warmth</small></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
