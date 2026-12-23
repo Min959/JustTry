@@ -1,62 +1,12 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111522">
-  <meta name="description" content="每日一則正能量心情語錄，收藏喜歡的句子，分享給重要的人。">
-  <title>微光日記｜心情語錄</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="微光日記首頁"><span class="brand-mark">✦</span><span>微光日記</span></a>
-    <nav aria-label="主要導覽"><a href="#today">每日語錄</a><a href="#explore">探索語錄</a><a href="#favorites">我的收藏</a></nav>
-    <span class="top-note">A little light, every day.</span>
-  </header>
-
-  <main>
-    <section class="hero" id="today">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> DAILY MOMENT · 每日一則</div>
-      <h1>把一點光，<em>留給今天。</em></h1>
-      <p class="hero-copy">在忙碌的日子裡，停下來讀一句話。<br class="desktop-only">願這些文字，陪你找回前進的力量。</p>
-      <article class="daily-card">
-        <div class="card-top"><span class="pill">今日正能量</span><span class="date-label" id="today-date">載入日期中…</span></div>
-        <div class="quote-mark">“</div>
-        <blockquote id="daily-text">正在為你準備今天的一句話…</blockquote>
-        <div class="quote-meta"><span id="daily-author">— 微光日記</span><span class="tiny-spark">✧</span></div>
-        <div class="card-actions">
-          <button class="button button-primary" id="daily-share" type="button">↗ 分享這句</button>
-          <button class="button button-quiet" id="daily-favorite" type="button">♡ 收藏</button>
-          <button class="icon-button" id="daily-copy" type="button" aria-label="複製今日語錄" title="複製">▢</button>
-        </div>
-      </article>
-      <div class="hero-foot"><span>✧</span> 不必急著成為誰，先好好成為自己。</div>
-    </section>
-
-    <section class="section" id="explore">
-      <div class="section-heading">
-        <div><div class="eyebrow">FIND YOUR WORDS</div><h2>找到此刻需要的力量</h2></div>
-        <span class="result-count" id="result-count">共 0 則語錄</span>
-      </div>
-      <div class="search-row">
-        <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="搜尋關鍵字，例如：勇氣、相信、重新開始" autocomplete="off"><kbd>⌘ K</kbd></label>
-        <button class="filter-button active" id="all-filter" type="button">全部語錄</button>
-        <button class="filter-button" id="favorites-filter" type="button">♡ 我的收藏</button>
-      </div>
-      <div class="quote-grid" id="quote-grid" aria-live="polite"></div>
-      <div class="empty-state" id="empty-state" hidden><span>☾</span><strong>還沒有找到這樣的句子</strong><p>試試其他關鍵字，或先收藏喜歡的語錄。</p></div>
-    </section>
-
-    <section class="contribute">
-      <div><div class="eyebrow">YOUR WORDS MATTER</div><h2>也把你的光，寫下來。</h2><p>新增自己的句子，只會儲存在目前這台裝置，不會公開到網站。</p></div>
-      <form id="add-form"><label class="sr-only" for="own-quote">輸入你的語錄</label><textarea id="own-quote" maxlength="160" placeholder="寫下一句想送給自己的話…" required></textarea><div class="form-bottom"><span id="char-count">0 / 160</span><button class="button button-primary" type="submit">＋ 新增到我的語錄</button></div></form>
-    </section>
-  </main>
-
-  <footer><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span><span>微光日記</span></a><p>願每一句溫柔的提醒，都成為你生活裡的小小光源。</p><small>© <span id="year"></span> 微光日記 · Made with warmth</small></footer>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>My English Notebook</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+<div id="login" class="login"><section class="login-card"><div class="logo">Aa</div><p class="eyebrow">YOUR PRIVATE LEARNING SPACE</p><h1>My English<br><em>Notebook.</em></h1><p class="muted">把每天學到的英文，好好收藏起來。</p><form id="login-form"><label>Email 電子郵件<input id="email" type="email" required autocomplete="username"></label><label>Password 密碼<input id="password" type="password" required autocomplete="current-password"></label><button class="btn primary full">登入我的筆記</button></form><button id="forgot" class="text-btn">忘記密碼？寄送重設連結</button><p class="hint">私人網站，不開放公開註冊。帳號請由 Supabase 管理者建立。</p><p id="login-msg" class="error"></p></section></div>
+<div id="app" hidden><header><div class="brand"><b>Aa</b><span>My English Notebook<small>MY PRIVATE LEARNING SPACE</small></span></div><div><span id="who"></span> <button class="btn outline" id="logout">登出</button></div></header><div class="layout"><nav><p>LEARNING DESK</p><button data-view="home" class="active">◫ 學習總覽</button><button data-view="vocabulary">Aa 單字本</button><button data-view="grammar">▤ 文法筆記</button><button data-view="sentences">❞ 例句收藏</button><button data-view="notes">✎ 個人筆記</button><p>PRACTICE</p><button data-view="quiz">◎ 單字測驗</button><button data-view="stats">▥ 學習統計</button><small>● PRIVATE · SECURE</small></nav><main>
+<section id="home" class="view active"><p class="eyebrow">YOUR DAILY PROGRESS</p><h1>今天也為自己累積一點進步。 ✦</h1><p class="muted">A little progress each day adds up to big results.</p><div id="home-stats" class="stats"></div><article class="panel"><h2>最近學習的單字</h2><div id="recent"></div></article></section>
+<section id="vocabulary" class="view"><div class="heading"><div><p class="eyebrow">BUILD YOUR WORD BANK</p><h1>單字本 <small id="word-count"></small></h1></div><div><button class="btn outline" id="export">匯出 CSV</button><label class="btn outline file">匯入 CSV<input id="import" type="file" accept=".csv"></label><button class="btn primary" data-add="vocabulary">＋ 新增單字</button></div></div><div class="toolbar"><input id="search" placeholder="搜尋英文、中文或標籤…"><select id="filter"><option value="all">全部單字</option><option value="new">尚未熟悉</option><option value="learning">學習中</option><option value="known">已熟悉</option></select></div><div id="words" class="rows"></div></section>
+<section id="grammar" class="view"><div class="heading"><div><p class="eyebrow">GRAMMAR LIBRARY</p><h1>文法筆記</h1></div><button class="btn primary" data-add="grammar">＋ 新增文法</button></div><div id="grammars" class="cards"></div></section>
+<section id="sentences" class="view"><div class="heading"><div><p class="eyebrow">SENTENCE COLLECTION</p><h1>例句收藏</h1></div><button class="btn primary" data-add="sentences">＋ 新增例句</button></div><div id="sentences-list" class="cards"></div></section>
+<section id="notes" class="view"><div class="heading"><div><p class="eyebrow">PERSONAL JOURNAL</p><h1>個人筆記</h1></div><button class="btn primary" data-add="notes">＋ 新增筆記</button></div><div id="notes-list" class="cards"></div></section>
+<section id="quiz" class="view"><p class="eyebrow">TEST YOUR MEMORY</p><h1>單字測驗</h1><div id="quiz-box" class="panel quiz"><h2>準備好測試記憶了嗎？</h2><p class="muted">從自己的單字本隨機抽出最多 10 題。</p><button class="btn primary" id="start">開始測驗</button></div></section>
+<section id="stats" class="view"><p class="eyebrow">YOUR LEARNING JOURNEY</p><h1>學習統計</h1><div id="stats-box"></div></section>
+</main></div></div>
+<div id="modal" class="modal" hidden><form id="editor" class="modal-card"><div class="modal-head"><h2 id="modal-title">新增資料</h2><button type="button" class="text-btn" data-close>關閉 ×</button></div><div id="fields"></div><div class="actions"><button type="button" class="btn outline" data-close>取消</button><button class="btn primary">儲存</button></div></form></div><div id="toast" class="toast"></div><script src="config.js"></script><script src="app.js"></script></body></html>
