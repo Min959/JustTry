@@ -1,85 +1,28 @@
-# 微光日記｜心情語錄 GitHub Pages
+# My English Notebook｜私人英文學習筆記
 
-一個不需要後端、可免費部署在 GitHub Pages 的繁體中文正能量語錄網站。
-AI 練習檔案, 不做任何負責
+將「微光日記」改造成私人英文學習網站。GitHub Pages 提供前端，Supabase 負責登入與私人資料。
+
 ## 功能
-- 每日一句：每日自動輪替，GitHub Actions 每天更新 `data/daily.json`。
-- 搜尋：即時搜尋語錄文字、作者與分類。
-- 收藏：使用瀏覽器 `localStorage`，收藏只保存在訪客自己的裝置。
-- 分享／複製：支援手機原生分享（Web Share API），不支援時改用複製文字。
-- 自訂語錄：可新增個人語錄，僅存在自己的瀏覽器，不會上傳到網站。
-- RWD：支援手機、平板與桌面版。
+- Email／密碼登入、登出、忘記密碼重設（不開放公開註冊）。
+- 單字管理：中文解釋、詞性、發音提示、例句、標籤、熟悉程度。
+- 英文語音播放（瀏覽器 SpeechSynthesis）。
+- 文法筆記、例句收藏、個人筆記。
+- 隨機單字測驗與成績紀錄。
+- 學習統計、CSV 單字匯入與匯出。
+- Supabase RLS：每筆資料僅允許該登入使用者讀寫。
 
-## 資料夾結構
+## 一次性設定
+1. 在 https://supabase.com 建立專案。
+2. Supabase → SQL Editor，貼上並執行 `supabase/schema.sql` 全文。
+3. Supabase → Authentication → Users → Add user，建立自己的 Email 與密碼。本網站不提供公開註冊。
+4. Supabase → Authentication → URL Configuration：Site URL 設為 `https://min959.github.io/JustTry/`，Redirect URLs 加入同一網址。
+5. 編輯根目錄 `config.js`，將兩個 YOUR_ 項目替換為 Supabase Project URL 與 anon/publishable key。
+6. 等待 GitHub Pages 部署完成，開啟 https://min959.github.io/JustTry/ 登入。
 
-```text
-mood-quotes-github-pages/
-├── .github/
-│   └── workflows/
-│       └── daily-update.yml
-├── data/
-│   ├── daily.json
-│   └── quotes.json
-├── app.js
-├── index.html
-├── styles.css
-├── update_daily.py
-└── README.md
-```
+## 安全
+anon/publishable key 可放前端；絕對不可放 service_role key、資料庫密碼或其他私密金鑰。真正的資料隔離由資料表 RLS policy 執行，而不是前端密碼。請不要分享登入帳密。
 
-## 部署到 GitHub Pages
+## CSV
+欄位標題：`word,meaning,part_of_speech,pronunciation,example,tags,status`。status 使用 `new`、`learning`、`known`。建議以 UTF-8 CSV 匯入。
 
-1. 在 GitHub 建立一個新的 Repository，例如 `mood-quotes`。
-2. 將本資料夾內所有檔案上傳到 Repository 根目錄（不要只上傳 zip）。
-3. 開啟 Repository 的 **Settings → Pages**。
-4. 在 **Build and deployment** 中，Source 選 **Deploy from a branch**。
-5. Branch 選 `main`，資料夾選 `/(root)`，按 Save。
-6. 等待 GitHub Pages 部署完成。網址通常是 `https://你的帳號.github.io/mood-quotes/`。
-
-若要使用 `https://你的帳號.github.io/` 作為網址，Repository 名稱必須是 `你的帳號.github.io`。
-
-## 啟用每日自動更新
-
-1. 到 Repository 的 **Settings → Actions → General**。
-2. 確認允許 Actions 建立及核准 Pull Request；此專案只需 `contents: write` 權限。
-3. 到 **Actions** 頁籤，確認工作流程已啟用。
-4. 工作流程每天台灣時間約 00:15 執行，也可進入 **Actions → Update daily quote → Run workflow** 手動執行。
-5. GitHub Actions 會更新 `data/daily.json` 並提交回 Repository。GitHub Pages 隨後會更新網站。
-
-GitHub 排程偶爾可能延遲，不保證精確在 00:15 發佈。即使排程延遲，前端也會依日期從語錄庫選擇當日語錄，仍可正常顯示。
-
-## 如何增加語錄
-
-編輯 `data/quotes.json`，新增一筆物件：
-
-```json
-{
-  "id": "q041",
-  "text": "把想做的事化成今天的一小步。",
-  "category": "正能量",
-  "source": "原創",
-  "author": "心情語錄編輯室"
-}
-```
-
-`id` 必須唯一。建議使用自己創作、已取得授權，或確認屬於公有領域的內容。不要直接收錄未取得授權的現代書籍、歌詞或網路貼文。若使用他人作品，請正確標示作者與來源。
-
-## 混合來源的運作方式
-
-- 網站內建語錄：目前提供原創語錄作為起始內容。
-- 經典／公開授權語錄：可自行補入 `quotes.json`，並將 `source` 標為「公有領域」或具體來源。
-- 個人語錄：訪客透過頁面表單新增，儲存在自己的瀏覽器 `localStorage`。
-- 若要讓所有訪客共同投稿，需要額外的後端或資料服務；純 GitHub Pages 靜態網站無法安全地直接接收並寫入 Repository。
-
-## 本機預覽
-
-因為網站使用 `fetch()` 讀取 JSON，請透過本機 HTTP server 預覽，不要直接雙擊 `index.html`。
-
-```bash
-python -m http.server 8000
-```
-
-然後開啟 `http://localhost:8000`。
-
-## 技術
-純 HTML、CSS、JavaScript、JSON；每日更新使用 GitHub Actions + Python。網站本身不需要伺服器、資料庫、API 金鑰或付費服務。
+發音採用瀏覽器內建語音合成，聲音會依裝置與瀏覽器而不同。
