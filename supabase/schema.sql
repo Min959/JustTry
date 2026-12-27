@@ -37,3 +37,6 @@ using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
 grant select, insert, update, delete on public.personal_notes to authenticated;
+
+-- Refresh PostgREST's schema cache so the browser API can see the table.
+notify pgrst, 'reload schema';
