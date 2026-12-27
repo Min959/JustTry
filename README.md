@@ -1,28 +1,33 @@
-# My English Notebook｜私人英文學習筆記
+# My English Notebook｜私人英文學習筆記 v2
 
-將「微光日記」改造成私人英文學習網站。GitHub Pages 提供前端，Supabase 負責登入與私人資料。
+以 GitHub Pages 託管前端，Supabase Auth 與 Postgres 儲存私人筆記。
 
-## 功能
-- Email／密碼登入、登出、忘記密碼重設（不開放公開註冊）。
-- 單字管理：中文解釋、詞性、發音提示、例句、標籤、熟悉程度。
-- 英文語音播放（瀏覽器 SpeechSynthesis）。
-- 文法筆記、例句收藏、個人筆記。
-- 隨機單字測驗與成績紀錄。
-- 學習統計、CSV 單字匯入與匯出。
-- Supabase RLS：每筆資料僅允許該登入使用者讀寫。
+## v2 功能
+- Email／密碼登入、忘記密碼與重設密碼。
+- 登出時清除登入表單中的 Email、密碼及瀏覽器頁面狀態。
+- 單一個人筆記系統，不再分開管理單字、文法、例句。
+- 四大分類：生活與日常應用、工作與職場英文、旅遊與情境英文、學習整理與心得。
+- 每篇筆記可自訂小分類、標題、內容與標籤。
+- 支援關鍵字搜尋、分類篩選、新增、編輯及刪除。
+- 筆記統計：總筆記數、小分類數、今日更新、四大分類分布、最近更新。
+- Release Note 版本紀錄。
+- Supabase Row Level Security：登入使用者只能讀寫自己的筆記。
 
-## 一次性設定
-1. 在 https://supabase.com 建立專案。
-2. Supabase → SQL Editor，貼上並執行 `supabase/schema.sql` 全文。
-3. Supabase → Authentication → Users → Add user，建立自己的 Email 與密碼。本網站不提供公開註冊。
-4. Supabase → Authentication → URL Configuration：Site URL 設為 `https://min959.github.io/JustTry/`，Redirect URLs 加入同一網址。
-5. 編輯根目錄 `config.js`，將兩個 YOUR_ 項目替換為 Supabase Project URL 與 anon/publishable key。
-6. 等待 GitHub Pages 部署完成，開啟 https://min959.github.io/JustTry/ 登入。
+## 首次設定與資料庫更新
+1. 開啟 Supabase 專案的 SQL Editor。
+2. 將 `supabase/schema.sql` 全文貼上並執行。此腳本會建立或更新 `public.personal_notes`，並設定 RLS 與權限。
+3. 若舊版已有 `personal_notes` 資料表，腳本會保留原有筆記並新增分類欄位；舊資料預設歸入「生活與日常應用」。
+4. Supabase → Authentication → URL Configuration，Site URL 與 Redirect URLs 設為 `https://min959.github.io/JustTry/`。
+5. `config.js` 僅放 Supabase Project URL 與 anon/publishable key。絕不可放 service_role key 或資料庫密碼。
+6. 等 GitHub Pages 部署完成後，重新整理網站並登入。
+
+## 四大分類建議
+- 生活與日常應用：日常對話、購物餐飲、社交寒暄。
+- 工作與職場英文：Email、會議表達、簡報、職場溝通。
+- 旅遊與情境英文：機場、飯店、交通、景點與突發狀況。
+- 學習整理與心得：文法觀察、常見錯誤、學習心得、待複習內容。
+
+小分類由使用者在新增或編輯筆記時自由輸入，日後可依使用情況持續擴充。
 
 ## 安全
-anon/publishable key 可放前端；絕對不可放 service_role key、資料庫密碼或其他私密金鑰。真正的資料隔離由資料表 RLS policy 執行，而不是前端密碼。請不要分享登入帳密。
-
-## CSV
-欄位標題：`word,meaning,part_of_speech,pronunciation,example,tags,status`。status 使用 `new`、`learning`、`known`。建議以 UTF-8 CSV 匯入。
-
-發音採用瀏覽器內建語音合成，聲音會依裝置與瀏覽器而不同。
+網站不提供公開註冊。前端只使用 Supabase publishable/anon key；資料存取安全由資料表 RLS policy 控制。不要分享密碼或任何 Secret Key。
