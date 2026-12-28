@@ -50,14 +50,9 @@ Deno.serve(async (req: Request) => {
 
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
-      db: { schema: "private" },
     });
-    const { data: alias, error: lookupError } = await admin
-      .schema("private")
-      .from("login_aliases")
-      .select("email")
-      .eq("username", username)
-      .maybeSingle();
+    const { data: emailResult, error: lookupError } = await admin
+      .rpc("lookup_login_email", { p_username: username });
 
     if (lookupError) {
       console.error("Username lookup failed:", lookupError.message);
@@ -69,7 +64,7 @@ Deno.serve(async (req: Request) => {
 
     // Use a non-existent address for unknown usernames so both cases go through
     // the same Supabase Auth password endpoint and receive the same public error.
-    const email = alias?.email ?? "unknown-login-alias@invalid.example";
+    const email = emailResult ?? "unknown-login-alias@invalid.example";
     const authResponse = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
       method: "POST",
       headers: {
