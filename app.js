@@ -1,26 +1,118 @@
 const $=s=>document.querySelector(s);
-const CATEGORIES=["生活與日常應用","工作與職場英文","旅遊與情境英文","學習整理與心得"];
-let db,user,notes=[],editingId=null;
-const RELEASES=[{version:"2.0.0",date:"2026-12-27",title:"個人筆記架構改版",items:["移除單字本、文法筆記、例句收藏、單字測驗與學習統計。","整合為單一個人筆記空間，提供四大分類與自訂小分類。","新增筆記統計頁與 Release Note 版本紀錄。","登出時清除登入表單中的 Email 與密碼。","新增 Supabase 個人筆記資料表設定。"]},{version:"1.0.0",date:"2026-12-21",title:"私人英文學習網站初版",items:["建立 Email／密碼登入與密碼重設流程。","初版包含單字、文法、例句、個人筆記與學習工具。"]}];
-function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const DEFAULT_CATEGORIES=["生活與日常應用","工作與職場英文","旅遊與情境英文","學習整理與心得"];
+const RELEASES=[{version:"2.1.0",date:"2026-12-27",title:"分類管理與手機體驗更新",items:["移除筆記標籤欄位與相關介面。","新增大分類、小分類管理頁面，分類同步儲存於 Supabase。","筆記編輯改用連動下拉選單選擇大分類與小分類。","筆記統計新增 JSON／CSV 匯入與匯出。","優化手機版導覽列、筆記卡片、表單與編輯視窗。"]},{version:"2.0.0",date:"2026-12-27",title:"個人筆記架構改版",items:["整合為單一個人筆記空間，提供四大分類與自訂小分類。","新增筆記統計頁與 Release Note 版本紀錄。","移除單字測驗與學習統計。"]},{version:"1.0.0",date:"2026-12-21",title:"私人英文學習網站初版",items:["建立 Email／密碼登入與密碼重設流程。"]}];
+let db,user,notes=[],categories=[],editingId=null;
+function esc(v=""){return String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
-function clearLogin(){const f=$("#login-form");if(f)f.reset();$("#email").value="";$("#password").value="";$("#new-password").value="";$("#confirm-password").value="";$("#recovery-msg").textContent="";$("#login-msg").textContent="";$("#recovery-form").hidden=true;$("#login-form").hidden=false;$("#forgot").hidden=false}
-function showLogin(){ $("#app").hidden=true;$("#login").hidden=false;clearLogin();user=null; }
-function showApp(){ $("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=user?.email||""; }
-function categoryOptions(selected=""){return CATEGORIES.map(c=>'<option value="'+esc(c)+'" '+(c===selected?"selected":"")+'>'+esc(c)+'</option>').join("")}
-function renderFilters(){const cat=$("#category-filter").value,sub=$("#subcategory-filter").value;$("#category-filter").innerHTML='<option value="">全部四大分類</option>'+CATEGORIES.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");$("#category-filter").value=cat;let subs=[...new Set(notes.filter(n=>!cat||n.category===cat).map(n=>n.subcategory).filter(Boolean))].sort();$("#subcategory-filter").innerHTML='<option value="">全部小分類</option>'+subs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join("");$("#subcategory-filter").value=subs.includes(sub)?sub:""}
-function renderNotes(){renderFilters();let q=$("#search").value.trim().toLowerCase(),cat=$("#category-filter").value,sub=$("#subcategory-filter").value;let arr=notes.filter(n=>(!cat||n.category===cat)&&(!sub||n.subcategory===sub)&&(!q||[n.title,n.content,n.category,n.subcategory,n.tags].join(" ").toLowerCase().includes(q)));$("#notes-list").innerHTML=arr.map(n=>'<article class="note-card"><div class="note-meta"><span class="tag">'+esc(n.category||"未分類")+'</span>'+(n.subcategory?'<span class="tag">'+esc(n.subcategory)+'</span>':"")+'<span>'+new Date(n.updated_at||n.created_at).toLocaleDateString("zh-TW")+'</span></div><h3>'+esc(n.title)+'</h3><p>'+esc(n.content)+'</p>'+(n.tags?'<div class="note-meta">標籤：'+esc(n.tags)+'</div>':"")+'<div class="note-actions"><button class="mini" data-edit="'+n.id+'">編輯</button><button class="mini danger" data-delete="'+n.id+'">刪除</button></div></article>').join("")||'<p class="muted">目前沒有筆記。點選「新增筆記」開始整理。</p>'}
-function renderStats(){let total=notes.length,subs=new Set(notes.map(n=>n.subcategory).filter(Boolean)).size,updated=notes.filter(n=>new Date(n.updated_at||n.created_at).toDateString()===new Date().toDateString()).length;$("#stats-summary").innerHTML=stat("筆記總數",total,"篇")+stat("已使用小分類",subs,"種")+stat("今日更新",updated,"篇")+stat("四大分類",CATEGORIES.length,"個主分類");$("#category-stats").innerHTML=CATEGORIES.map(c=>{let a=notes.filter(n=>n.category===c),s=new Set(a.map(n=>n.subcategory).filter(Boolean)).size;return '<div class="category-card"><strong>'+esc(c)+'</strong><span>'+a.length+' 篇筆記 · '+s+' 個小分類</span></div>'}).join("");let recent=[...notes].sort((a,b)=>new Date(b.updated_at||b.created_at)-new Date(a.updated_at||a.created_at)).slice(0,8);$("#recent-notes").innerHTML=recent.map(n=>'<p><b>'+esc(n.title)+'</b>　<span class="muted">'+esc(n.category)+' / '+esc(n.subcategory||"未細分")+' · '+new Date(n.updated_at||n.created_at).toLocaleDateString("zh-TW")+'</span></p>').join("")||'<p class="muted">尚無筆記資料。</p>'}
+function clearLogin(){["email","password","new-password","confirm-password"].forEach(id=>{const e=$("#"+id);if(e)e.value=""});$("#recovery-msg").textContent="";$("#login-msg").textContent="";$("#recovery-form").hidden=true;$("#login-form").hidden=false;$("#forgot").hidden=false}
+function showLogin(){$("#app").hidden=true;$("#login").hidden=false;clearLogin();user=null}
+function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=user?.email||""}
+function categoryById(id){return categories.find(c=>c.id===id)}
+async function loadCategories(){
+ let {data,error}=await db.from("notebook_categories").select("*").order("sort_order").order("name");
+ if(error)throw error;
+ categories=data||[];
+ if(!categories.some(c=>!c.parent_id)){
+  const rows=DEFAULT_CATEGORIES.map((name,i)=>({user_id:user.id,name,parent_id:null,sort_order:i}));
+  const ins=await db.from("notebook_categories").insert(rows);
+  if(ins.error)throw ins.error;
+  const again=await db.from("notebook_categories").select("*").order("sort_order").order("name");
+  if(again.error)throw again.error;
+  categories=again.data||[];
+ }
+}
+function mains(){return categories.filter(c=>!c.parent_id)}
+function subsOf(parentId){return categories.filter(c=>c.parent_id===parentId)}
+function renderFilters(){
+ const old=$("#category-filter").value,oldSub=$("#subcategory-filter").value;
+ $("#category-filter").innerHTML='<option value="">全部大分類</option>'+mains().map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join("");
+ $("#category-filter").value=old;
+ const selectedMain=mains().find(c=>c.name===$("#category-filter").value);
+ const subs=selectedMain?subsOf(selectedMain.id):categories.filter(c=>c.parent_id).filter(c=>notes.some(n=>n.subcategory===c.name));
+ $("#subcategory-filter").innerHTML='<option value="">全部小分類</option>'+subs.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join("");
+ $("#subcategory-filter").value=oldSub;
+}
+function renderNotes(){
+ renderFilters();const q=$("#search").value.trim().toLowerCase(),cat=$("#category-filter").value,sub=$("#subcategory-filter").value;
+ const arr=notes.filter(n=>(!cat||n.category===cat)&&(!sub||n.subcategory===sub)&&(!q||[n.title,n.content,n.category,n.subcategory].join(" ").toLowerCase().includes(q)));
+ $("#notes-list").innerHTML=arr.map(n=>'<article class="note-card"><div class="note-meta"><span class="tag">'+esc(n.category||"未分類")+'</span>'+(n.subcategory?'<span class="tag">'+esc(n.subcategory)+'</span>':"")+'<span>'+new Date(n.updated_at||n.created_at).toLocaleDateString("zh-TW")+'</span></div><h3>'+esc(n.title)+'</h3><p>'+esc(n.content)+'</p><div class="note-actions"><button class="mini" data-edit="'+n.id+'">編輯</button><button class="mini danger" data-delete="'+n.id+'">刪除</button></div></article>').join("")||'<p class="muted empty">目前沒有筆記。點選「新增筆記」開始整理。</p>';
+}
 function stat(a,b,c){return '<div class="stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+c+'</small></div>'}
-function renderRelease(){ $("#release-list").innerHTML=RELEASES.map(r=>'<article class="release-item"><h3>Version '+esc(r.version)+' — '+esc(r.title)+'</h3><small>'+esc(r.date)+'</small><ul>'+r.items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></article>').join("")}
-function view(id){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("active",e.id===id));document.querySelectorAll("nav [data-view]").forEach(e=>e.classList.toggle("active",e.dataset.view===id));if(id==="statistics")renderStats();if(id==="release")renderRelease()}
-async function load(){let {data,error}=await db.from("personal_notes").select("*").order("updated_at",{ascending:false});if(error)throw error;notes=data||[];renderNotes();renderStats();renderRelease()}
-function openEditor(id=null){editingId=id;let n=notes.find(x=>x.id===id)||{};$("#modal-title").textContent=id?"編輯筆記":"新增筆記";$("#fields").innerHTML='<label>四大分類<select name="category" required>'+categoryOptions(n.category||CATEGORIES[0])+'</select></label><label>小分類（可自行新增或修改）<input name="subcategory" value="'+esc(n.subcategory||"")+'" placeholder="例如：餐廳點餐、會議表達、日常對話"></label><label>筆記標題<input name="title" required value="'+esc(n.title||"")+'" placeholder="為這篇筆記取個標題"></label><label>筆記內容<textarea name="content" required placeholder="記錄英文內容、例句、想法或補充說明…">'+esc(n.content||"")+'</textarea></label><label>標籤（以逗號分隔）<input name="tags" value="'+esc(n.tags||"")+'" placeholder="例如：口說, 常用句"></label>';$("#modal").hidden=false}
-async function saveNote(e){e.preventDefault();let data=Object.fromEntries(new FormData(e.target));data.updated_at=new Date().toISOString();let q=editingId?db.from("personal_notes").update(data).eq("id",editingId):db.from("personal_notes").insert(data);let {error}=await q;if(error){toast("儲存失敗："+error.message);return}$("#modal").hidden=true;await load();toast("筆記已儲存")}
+function renderStats(){
+ let total=notes.length,used=new Set(notes.map(n=>n.subcategory).filter(Boolean)).size,today=notes.filter(n=>new Date(n.updated_at||n.created_at).toDateString()===new Date().toDateString()).length;
+ $("#stats-summary").innerHTML=stat("筆記總數",total,"篇")+stat("已建立小分類",categories.filter(c=>c.parent_id).length,"種")+stat("今日更新",today,"篇")+stat("大分類",mains().length,"個");
+ $("#category-stats").innerHTML=mains().map(c=>{let a=notes.filter(n=>n.category===c.name);return '<div class="category-card"><strong>'+esc(c.name)+'</strong><span>'+a.length+' 篇筆記 · '+subsOf(c.id).length+' 個小分類</span></div>'}).join("");
+ const recent=[...notes].sort((a,b)=>new Date(b.updated_at||b.created_at)-new Date(a.updated_at||a.created_at)).slice(0,8);
+ $("#recent-notes").innerHTML=recent.map(n=>'<p><b>'+esc(n.title)+'</b><span class="muted recent-meta">'+esc(n.category)+' / '+esc(n.subcategory||"未細分")+' · '+new Date(n.updated_at||n.created_at).toLocaleDateString("zh-TW")+'</span></p>').join("")||'<p class="muted">尚無筆記資料。</p>';
+}
+function renderRelease(){$("#release-list").innerHTML=RELEASES.map(r=>'<article class="release-item"><h3>Version '+esc(r.version)+' — '+esc(r.title)+'</h3><small>'+esc(r.date)+'</small><ul>'+r.items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></article>').join("")}
+function renderCategories(){
+ $("#category-manager").innerHTML=mains().map(main=>'<article class="category-manage-card"><div class="manage-head"><div><span class="eyebrow">大分類</span><h3>'+esc(main.name)+'</h3></div><div class="manage-actions"><button class="mini" data-rename-main="'+main.id+'">修改名稱</button><button class="mini danger" data-delete-main="'+main.id+'">刪除</button></div></div><div class="sub-list">'+(subsOf(main.id).map(s=>'<div class="sub-row"><span>'+esc(s.name)+'</span><div><button class="mini" data-rename-sub="'+s.id+'">修改</button><button class="mini danger" data-delete-sub="'+s.id+'">刪除</button></div></div>').join("")||'<p class="muted">尚未建立小分類</p>')+'</div><button class="btn outline add-sub" data-add-sub="'+main.id+'">＋ 新增小分類</button></article>').join("");
+}
+function view(id){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("active",e.id===id));document.querySelectorAll("nav [data-view]").forEach(e=>e.classList.toggle("active",e.dataset.view===id));if(id==="statistics")renderStats();if(id==="categories")renderCategories();if(id==="release")renderRelease()}
+async function load(){await loadCategories();let {data,error}=await db.from("personal_notes").select("*").order("updated_at",{ascending:false});if(error)throw error;notes=data||[];renderNotes();renderStats();renderCategories();renderRelease()}
+function fillSubSelect(mainId,selected=""){
+ const el=$("#field-subcategory");const subs=subsOf(mainId);
+ el.innerHTML='<option value="">不指定小分類</option>'+subs.map(s=>'<option value="'+esc(s.name)+'">'+esc(s.name)+'</option>').join("");
+ el.value=subs.some(s=>s.name===selected)?selected:"";
+}
+function openEditor(id=null){
+ editingId=id;let n=notes.find(x=>x.id===id)||{};
+ $("#modal-title").textContent=id?"編輯筆記":"新增筆記";
+ const main=mains().find(c=>c.name===(n.category||""))||mains()[0];
+ $("#fields").innerHTML='<label>大分類<select id="field-category" name="category" required>'+mains().map(c=>'<option value="'+esc(c.name)+'" '+(main&&c.id===main.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>小分類<select id="field-subcategory" name="subcategory"></select></label><label>筆記標題<input name="title" required maxlength="180" value="'+esc(n.title||"")+'" placeholder="為這篇筆記取個標題"></label><label>筆記內容<textarea name="content" required placeholder="記錄英文內容、例句、想法或補充說明…">'+esc(n.content||"")+'</textarea></label>';
+ fillSubSelect(main?.id,n.subcategory||"");
+ $("#field-category").onchange=()=>{const c=mains().find(x=>x.name===$("#field-category").value);fillSubSelect(c?.id,"")};
+ $("#modal").hidden=false;
+}
+async function saveNote(e){
+ e.preventDefault();let data=Object.fromEntries(new FormData(e.target));data.updated_at=new Date().toISOString();data.tags="";
+ let q=editingId?db.from("personal_notes").update(data).eq("id",editingId):db.from("personal_notes").insert({...data,user_id:user.id});
+ let {error}=await q;if(error){toast("儲存失敗："+error.message);return}
+ $("#modal").hidden=true;await load();toast("筆記已儲存");
+}
 async function deleteNote(id){if(!confirm("確定刪除這篇筆記？刪除後無法復原。"))return;let {error}=await db.from("personal_notes").delete().eq("id",id);if(error){toast("刪除失敗："+error.message);return}await load();toast("筆記已刪除")}
-async function login(e){e.preventDefault();$("#login-msg").textContent="";let {data,error}=await db.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});if(error){$("#login-msg").textContent="登入失敗："+error.message;return}user=data.user;$("#password").value="";showApp();try{await load()}catch(err){toast("讀取筆記失敗："+err.message)}}
-function showRecovery(){ $("#app").hidden=true;$("#login").hidden=false;$("#login-form").hidden=true;$("#forgot").hidden=true;$("#recovery-form").hidden=false;$("#login-msg").textContent="";$("#new-password").focus()}
+async function login(e){e.preventDefault();$("#login-msg").textContent="";let {data,error}=await db.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});if(error){$("#login-msg").textContent="登入失敗："+error.message;return}user=data.user;$("#password").value="";showApp();try{await load()}catch(err){toast("資料讀取失敗："+err.message)}}
+function showRecovery(){$("#app").hidden=true;$("#login").hidden=false;$("#login-form").hidden=true;$("#forgot").hidden=true;$("#recovery-form").hidden=false;$("#login-msg").textContent="";$("#new-password").focus()}
 async function updatePassword(e){e.preventDefault();let p=$("#new-password").value,p2=$("#confirm-password").value;if(p.length<6){$("#recovery-msg").textContent="密碼至少需要 6 個字元。";return}if(p!==p2){$("#recovery-msg").textContent="兩次輸入的密碼不一致。";return}let {error}=await db.auth.updateUser({password:p});if(error){$("#recovery-msg").textContent="更新失敗："+error.message;return}await db.auth.signOut({scope:"local"});clearLogin();$("#login-msg").textContent="密碼已成功更新，請使用新密碼登入。"}
 async function logout(){let {error}=await db.auth.signOut({scope:"local"});if(error){toast("登出失敗："+error.message);return}showLogin();toast("已安全登出")}
-async function init(){let c=window.APP_CONFIG||{};if(!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY){$("#login-msg").textContent="尚未設定 Supabase，請檢查 config.js。";return}let hp=new URLSearchParams(location.hash.replace(/^#/,"")),qp=new URLSearchParams(location.search);let recovery=hp.get("type")==="recovery"||qp.get("type")==="recovery";db=window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY);db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecovery();return}if(recovery&&session){showRecovery();return}if(!session&&event==="SIGNED_OUT")showLogin()});let {data,error}=await db.auth.getSession();if(error){$("#login-msg").textContent="登入狀態讀取失敗："+error.message;return}if(recovery){showRecovery();return}if(data.session){user=data.session.user;showApp();try{await load()}catch(err){toast("讀取筆記失敗："+err.message)}}}
-$("#login-form").addEventListener("submit",login);$("#recovery-form").addEventListener("submit",updatePassword);$("#forgot").onclick=async()=>{let email=$("#email").value.trim();if(!email){$("#login-msg").textContent="請先輸入 Email";return}let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});$("#login-msg").textContent=error?"寄送失敗："+error.message:"若帳號存在，將寄出重設密碼連結。"};$("#logout").onclick=logout;$("#add-note").onclick=()=>openEditor();$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;document.body.addEventListener("click",e=>{let edit=e.target.closest("[data-edit]");if(edit)openEditor(edit.dataset.edit);let del=e.target.closest("[data-delete]");if(del)deleteNote(del.dataset.delete)});$("#search").oninput=renderNotes;$("#category-filter").onchange=()=>{renderFilters();renderNotes()};$("#subcategory-filter").onchange=renderNotes;document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));init();
+async function addMain(){let name=prompt("請輸入新的大分類名稱：");if(!name||!name.trim())return;name=name.trim();if(mains().some(c=>c.name===name)){toast("大分類已存在");return}let {error}=await db.from("notebook_categories").insert({user_id:user.id,name,parent_id:null,sort_order:mains().length+1});if(error){toast("新增失敗："+error.message);return}await load();toast("大分類已新增")}
+async function addSub(parentId){let name=prompt("請輸入小分類名稱：");if(!name||!name.trim())return;name=name.trim();if(subsOf(parentId).some(c=>c.name===name)){toast("小分類已存在");return}let {error}=await db.from("notebook_categories").insert({user_id:user.id,name,parent_id:parentId,sort_order:subsOf(parentId).length+1});if(error){toast("新增失敗："+error.message);return}await load();toast("小分類已新增")}
+async function renameCategory(id){let c=categoryById(id);if(!c)return;let name=prompt("請輸入新的分類名稱：",c.name);if(!name||!name.trim()||name.trim()===c.name)return;name=name.trim();let duplicate=categories.some(x=>x.parent_id===c.parent_id&&x.name===name);if(duplicate){toast("同一層級已有相同名稱");return}const old=c.name;let {error}=await db.from("notebook_categories").update({name}).eq("id",id);if(error){toast("修改失敗："+error.message);return}if(!c.parent_id){let r=await db.from("personal_notes").update({category:name}).eq("category",old);if(r.error){toast("分類已改名，但筆記更新失敗："+r.error.message);return}}else{let r=await db.from("personal_notes").update({subcategory:name}).eq("subcategory",old).eq("category",mains().find(m=>m.id===c.parent_id)?.name);if(r.error){toast("小分類已改名，但筆記更新失敗："+r.error.message);return}}await load();toast("分類名稱已更新")}
+async function deleteCategory(id){let c=categoryById(id);if(!c)return;if(!confirm(c.parent_id?"確定刪除這個小分類？相關筆記會保留，但小分類欄位將清空。":"確定刪除這個大分類？必須先刪除其小分類，且相關筆記需先移到其他分類。"))return;
+ if(!c.parent_id){if(subsOf(id).length){toast("請先刪除或移動此大分類底下的小分類");return}if(notes.some(n=>n.category===c.name)){toast("此分類仍有筆記，請先將筆記移至其他分類");return}}
+ else {let main=mains().find(m=>m.id===c.parent_id);let r=await db.from("personal_notes").update({subcategory:""}).eq("category",main?.name).eq("subcategory",c.name);if(r.error){toast("更新筆記失敗："+r.error.message);return}}
+ let {error}=await db.from("notebook_categories").delete().eq("id",id);if(error){toast("刪除失敗："+error.message);return}await load();toast("分類已刪除")}
+function downloadFile(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportJSON(){const payload={format:"my-english-notebook",version:1,exported_at:new Date().toISOString(),categories:categories.map(c=>({name:c.name,parent:categoryById(c.parent_id)?.name||null,sort_order:c.sort_order})),notes:notes.map(n=>({category:n.category,subcategory:n.subcategory,title:n.title,content:n.content,created_at:n.created_at,updated_at:n.updated_at}))};downloadFile("my-english-notebook-backup.json","application/json;charset=utf-8",JSON.stringify(payload,null,2));toast("JSON 備份已匯出")}
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
+function exportCSV(){const rows=[["category","subcategory","title","content","created_at","updated_at"],...notes.map(n=>[n.category,n.subcategory,n.title,n.content,n.created_at,n.updated_at])];downloadFile("my-english-notes.csv","text/csv;charset=utf-8","\uFEFF"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"));toast("CSV 已匯出")}
+function parseCSV(text){let rows=[],row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){let ch=text[i],next=text[i+1];if(quoted){if(ch==='"'&&next==='"'){cell+='"';i++}else if(ch==='"')quoted=false;else cell+=ch}else if(ch==='"')quoted=true;else if(ch===","){row.push(cell);cell=""}else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell=""}else if(ch!=="\r")cell+=ch}if(cell.length||row.length){row.push(cell);rows.push(row)}return rows}
+async function importFile(file){
+ try{const raw=await file.text();let rows=[];
+  if(file.name.toLowerCase().endsWith(".json")){let parsed=JSON.parse(raw);rows=Array.isArray(parsed)?parsed:(parsed.notes||[])}
+  else {let matrix=parseCSV(raw.replace(/^\uFEFF/,""));if(!matrix.length)throw Error("CSV 檔案沒有資料");let heads=matrix.shift().map(x=>x.trim().toLowerCase());rows=matrix.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(heads.map((h,i)=>[h,r[i]??""])));}
+  if(!rows.length)throw Error("沒有可匯入的筆記");
+  const valid=rows.filter(n=>String(n.title||"").trim()&&String(n.content||"").trim());
+  if(!valid.length)throw Error("找不到同時具有 title 與 content 的筆記");
+  if(!confirm("檔案共有 "+rows.length+" 筆資料，其中 "+valid.length+" 筆符合格式。匯入後會新增筆記，不會覆蓋現有資料。要繼續嗎？"))return;
+  const mainNames=mains().map(c=>c.name),batch=valid.map(n=>({user_id:user.id,category:mainNames.includes(n.category)?n.category:mainNames[0],subcategory:String(n.subcategory||""),title:String(n.title).trim(),content:String(n.content),created_at:n.created_at||new Date().toISOString(),updated_at:new Date().toISOString()}));
+  const {error}=await db.from("personal_notes").insert(batch);if(error)throw error;await load();toast("成功匯入 "+batch.length+" 篇筆記");
+ }catch(e){toast("匯入失敗："+e.message)}finally{$("#import-file").value=""}
+}
+async function init(){
+ let c=window.APP_CONFIG||{};if(!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY){$("#login-msg").textContent="尚未設定 Supabase，請檢查 config.js。";return}
+ let hp=new URLSearchParams(location.hash.replace(/^#/,"")),qp=new URLSearchParams(location.search),recovery=hp.get("type")==="recovery"||qp.get("type")==="recovery";
+ db=window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY);
+ db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecovery();return}if(recovery&&session){showRecovery();return}if(!session&&event==="SIGNED_OUT")showLogin()});
+ let {data,error}=await db.auth.getSession();if(error){$("#login-msg").textContent="登入狀態讀取失敗："+error.message;return}if(recovery){showRecovery();return}
+ if(data.session){user=data.session.user;showApp();try{await load()}catch(err){toast("資料讀取失敗："+err.message)}}
+}
+$("#login-form").addEventListener("submit",login);$("#recovery-form").addEventListener("submit",updatePassword);
+$("#forgot").onclick=async()=>{let email=$("#email").value.trim();if(!email){$("#login-msg").textContent="請先輸入 Email";return}let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});$("#login-msg").textContent=error?"寄送失敗："+error.message:"若帳號存在，將寄出重設密碼連結。"};
+$("#logout").onclick=logout;$("#add-note").onclick=()=>openEditor();$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;
+$("#search").oninput=renderNotes;$("#category-filter").onchange=()=>{renderFilters();renderNotes()};$("#subcategory-filter").onchange=renderNotes;
+document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));
+$("#add-main").onclick=addMain;$("#export-json").onclick=exportJSON;$("#export-csv").onclick=exportCSV;$("#import-trigger").onclick=()=>$("#import-file").click();$("#import-file").onchange=e=>{if(e.target.files[0])importFile(e.target.files[0])};
+document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const [attr,fn] of [["data-edit",openEditor],["data-delete",deleteNote],["data-add-sub",addSub],["data-rename-main",renameCategory],["data-rename-sub",renameCategory],["data-delete-main",deleteCategory],["data-delete-sub",deleteCategory]])if(b.hasAttribute(attr)){fn(b.getAttribute(attr));return}});
+init();
