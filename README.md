@@ -1,24 +1,28 @@
-# My English Notebook v2.1
+# My English Notebook v2.2
 
 私人英文筆記網站：GitHub Pages + Supabase Auth/Postgres。
 
 ## 功能
-- 私人 Email/密碼登入、密碼重設。
-- 個人筆記：新增、編輯、刪除、搜尋與分類篩選。
-- 分類管理：建立/修改/刪除大分類與小分類，跨裝置同步。
-- 筆記編輯使用大分類/小分類下拉選單。
-- 筆記統計與 JSON/CSV 匯入匯出。
-- Release Note。
+- 自訂英文帳號／原有密碼登入（透過 Supabase Edge Function）。
+- 私人 Email/密碼帳號、Email 密碼重設。
+- 個人筆記、分類管理、統計、JSON/CSV 匯入匯出、Release Note。
 - 手機版響應式介面。
 - Supabase RLS 限制每位使用者只能存取自己的資料。
 
-## 更新資料庫
-Supabase Dashboard → SQL Editor，執行 `supabase/schema.sql` 全文。此腳本會新增 `notebook_categories` 表並設定 RLS；原有 `personal_notes` 保留，標籤欄位僅保留在資料庫以相容舊資料，網站不再使用標籤。
+## 自訂英文帳號登入設定（必須完成）
+1. 在 Supabase SQL Editor 執行 `supabase/username_login.sql`。
+2. 在 SQL 中將最後一段的 `YOUR_USERNAME` 與 `YOUR_REGISTERED_EMAIL` 替換成你想使用的英文帳號及原本 Supabase Auth 的 Email，再執行該 INSERT。帳號格式：3–32 位，以英文字母開頭，可包含英文字母、數字、點、底線及連字號。
+3. 部署 Edge Function：在專案根目錄執行 `supabase functions deploy login-with-username --no-verify-jwt`。
+4. Edge Function 需要 Supabase 專案預設的 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`SUPABASE_ANON_KEY` 環境變數。若環境未提供 anon key，請在 Edge Function Secrets 設定 `SUPABASE_ANON_KEY` 為專案的 publishable/anon key。絕不可將 service_role key 放進 GitHub 或前端。
+5. 登入頁輸入英文帳號與原本密碼。忘記密碼時仍透過註冊 Email 寄送重設連結。
 
-## 匯入/匯出
-- JSON：完整備份格式，包含分類與筆記。
-- CSV：欄位為 `category, subcategory, title, content, created_at, updated_at`；使用 UTF-8 BOM，可用 Excel 編輯。
-- 匯入會新增筆記，不會覆蓋既有筆記。匯入前會顯示筆數確認。
+## 安全設計
+- 帳號與 Email 對照表位於未公開的 `private` schema，瀏覽器無法查詢。
+- Edge Function 使用 service role 讀取對照表；service role 只存在 Supabase 伺服器端。
+- 實際密碼驗證由 Supabase Auth token endpoint 執行，網站不儲存密碼。
+- 未知帳號與錯誤密碼回傳相同訊息，避免帳號枚舉。
+- Edge Function 不記錄或回傳密碼、Email 對照資訊或 service role key。
+- 原有 Auth 使用者、筆記與 RLS 權限不變。
 
-## 安全
-前端僅使用 Supabase publishable/anon key，不可放置 service_role 或 secret key。資料表使用 RLS。
+## 其他資料庫
+筆記與分類資料表設定請參考 `supabase/schema.sql`。不要在公開 repository 放任何 secret。
