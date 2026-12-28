@@ -18,7 +18,7 @@ grant select, insert, update, delete on table private.login_aliases to service_r
 
 -- Replace these values with your chosen username and the Email already registered in Supabase Auth.
 insert into private.login_aliases (username, email)
-values ('min_831652332', 'YOUR_REGISTERED_EMAIL')
+values ('min_831652332', 'ztest959@gmail.com')
 on conflict (username) do update set email = excluded.email;
 
 
