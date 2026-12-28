@@ -1,6 +1,6 @@
 -- My English Notebook: private username-to-email mapping for username login.
 -- Run this file in Supabase SQL Editor.
--- Replace the final two placeholder values before running the INSERT.
+-- The username is prefilled. Replace YOUR_REGISTERED_EMAIL with the Email already registered in Supabase Auth before running the INSERT.
 
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
@@ -18,7 +18,7 @@ grant select, insert, update, delete on table private.login_aliases to service_r
 
 -- Replace these values with your chosen username and the Email already registered in Supabase Auth.
 insert into private.login_aliases (username, email)
-values ('YOUR_USERNAME', 'YOUR_REGISTERED_EMAIL')
+values ('min_831652332', 'YOUR_REGISTERED_EMAIL')
 on conflict (username) do update set email = excluded.email;
 
 
