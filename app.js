@@ -1,4 +1,7 @@
 const $=s=>document.querySelector(s);
+const SESSION_MAX_AGE=12*60*60*1000;
+const SESSION_KEY="men_session_started_at";
+let sessionTimer=null;
 const DEFAULT_CATEGORIES=["生活與日常應用","工作與職場英文","旅遊與情境英文","學習整理與心得"];
 const RELEASES=[{version:"2.1.0",date:"2026-12-27",title:"分類管理與手機體驗更新",items:["移除筆記標籤欄位與相關介面。","新增大分類、小分類管理頁面，分類同步儲存於 Supabase。","筆記編輯改用連動下拉選單選擇大分類與小分類。","筆記統計新增 JSON／CSV 匯入與匯出。","優化手機版導覽列、筆記卡片、表單與編輯視窗。"]},{version:"2.0.0",date:"2026-12-27",title:"個人筆記架構改版",items:["整合為單一個人筆記空間，提供四大分類與自訂小分類。","新增筆記統計頁與 Release Note 版本紀錄。","移除單字測驗與學習統計。"]},{version:"1.0.0",date:"2026-12-21",title:"私人英文學習網站初版",items:["建立 Email／密碼登入與密碼重設流程。"]}];
 let db,user,notes=[],categories=[],editingId=null;
@@ -72,10 +75,12 @@ async function saveNote(e){
  $("#modal").hidden=true;await load();toast("筆記已儲存");
 }
 async function deleteNote(id){if(!confirm("確定刪除這篇筆記？刪除後無法復原。"))return;let {error}=await db.from("personal_notes").delete().eq("id",id);if(error){toast("刪除失敗："+error.message);return}await load();toast("筆記已刪除")}
-async function login(e){e.preventDefault();$("#login-msg").textContent="";let {data,error}=await db.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});if(error){$("#login-msg").textContent="登入失敗："+error.message;return}user=data.user;$("#password").value="";showApp();try{await load()}catch(err){toast("資料讀取失敗："+err.message)}}
+async function login(e){e.preventDefault();$("#login-msg").textContent="";let {data,error}=await db.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});if(error){$("#login-msg").textContent="登入失敗："+error.message;return}localStorage.setItem(SESSION_KEY,String(Date.now()));user=data.user;$("#password").value="";showApp();startSessionExpiry();try{await load()}catch(err){toast("資料讀取失敗："+err.message)}}
 function showRecovery(){$("#app").hidden=true;$("#login").hidden=false;$("#login-form").hidden=true;$("#forgot").hidden=true;$("#recovery-form").hidden=false;$("#login-msg").textContent="";$("#new-password").focus()}
 async function updatePassword(e){e.preventDefault();let p=$("#new-password").value,p2=$("#confirm-password").value;if(p.length<6){$("#recovery-msg").textContent="密碼至少需要 6 個字元。";return}if(p!==p2){$("#recovery-msg").textContent="兩次輸入的密碼不一致。";return}let {error}=await db.auth.updateUser({password:p});if(error){$("#recovery-msg").textContent="更新失敗："+error.message;return}await db.auth.signOut({scope:"local"});clearLogin();$("#login-msg").textContent="密碼已成功更新，請使用新密碼登入。"}
-async function logout(){let {error}=await db.auth.signOut({scope:"local"});if(error){toast("登出失敗："+error.message);return}showLogin();toast("已安全登出")}
+async function logout(expired=false){if(sessionTimer){clearInterval(sessionTimer);sessionTimer=null}localStorage.removeItem(SESSION_KEY);let {error}=await db.auth.signOut({scope:"local"});if(error){toast("登出失敗："+error.message);return}showLogin();if(expired)$("#login-msg").textContent="登入已超過 12 小時，請重新登入。";else toast("已安全登出")}
+function startSessionExpiry(){if(sessionTimer)clearInterval(sessionTimer);sessionTimer=setInterval(()=>{const started=Number(localStorage.getItem(SESSION_KEY)||0);if(started&&Date.now()-started>=SESSION_MAX_AGE)logout(true)},30000)}
+function checkSessionAge(){let started=Number(localStorage.getItem(SESSION_KEY)||0);if(!started){started=Date.now();localStorage.setItem(SESSION_KEY,String(started))}if(Date.now()-started>=SESSION_MAX_AGE){logout(true);return false}startSessionExpiry();return true}
 async function addMain(){let name=prompt("請輸入新的大分類名稱：");if(!name||!name.trim())return;name=name.trim();if(mains().some(c=>c.name===name)){toast("大分類已存在");return}let {error}=await db.from("notebook_categories").insert({user_id:user.id,name,parent_id:null,sort_order:mains().length+1});if(error){toast("新增失敗："+error.message);return}await load();toast("大分類已新增")}
 async function addSub(parentId){let name=prompt("請輸入小分類名稱：");if(!name||!name.trim())return;name=name.trim();if(subsOf(parentId).some(c=>c.name===name)){toast("小分類已存在");return}let {error}=await db.from("notebook_categories").insert({user_id:user.id,name,parent_id:parentId,sort_order:subsOf(parentId).length+1});if(error){toast("新增失敗："+error.message);return}await load();toast("小分類已新增")}
 async function renameCategory(id){let c=categoryById(id);if(!c)return;let name=prompt("請輸入新的分類名稱：",c.name);if(!name||!name.trim()||name.trim()===c.name)return;name=name.trim();let duplicate=categories.some(x=>x.parent_id===c.parent_id&&x.name===name);if(duplicate){toast("同一層級已有相同名稱");return}const old=c.name;let {error}=await db.from("notebook_categories").update({name}).eq("id",id);if(error){toast("修改失敗："+error.message);return}if(!c.parent_id){let r=await db.from("personal_notes").update({category:name}).eq("category",old);if(r.error){toast("分類已改名，但筆記更新失敗："+r.error.message);return}}else{let r=await db.from("personal_notes").update({subcategory:name}).eq("subcategory",old).eq("category",mains().find(m=>m.id===c.parent_id)?.name);if(r.error){toast("小分類已改名，但筆記更新失敗："+r.error.message);return}}await load();toast("分類名稱已更新")}
@@ -104,9 +109,9 @@ async function init(){
  let c=window.APP_CONFIG||{};if(!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY){$("#login-msg").textContent="尚未設定 Supabase，請檢查 config.js。";return}
  let hp=new URLSearchParams(location.hash.replace(/^#/,"")),qp=new URLSearchParams(location.search),recovery=hp.get("type")==="recovery"||qp.get("type")==="recovery";
  db=window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY);
- db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecovery();return}if(recovery&&session){showRecovery();return}if(!session&&event==="SIGNED_OUT")showLogin()});
+ db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showRecovery();return}if(recovery&&session){showRecovery();return}if(!session&&event==="SIGNED_OUT"){if(sessionTimer){clearInterval(sessionTimer);sessionTimer=null}localStorage.removeItem(SESSION_KEY);showLogin()}});
  let {data,error}=await db.auth.getSession();if(error){$("#login-msg").textContent="登入狀態讀取失敗："+error.message;return}if(recovery){showRecovery();return}
- if(data.session){user=data.session.user;showApp();try{await load()}catch(err){toast("資料讀取失敗："+err.message)}}
+ if(data.session){if(!checkSessionAge())return;user=data.session.user;showApp();try{await load()}catch(err){toast("資料讀取失敗："+err.message)}}
 }
 $("#login-form").addEventListener("submit",login);$("#recovery-form").addEventListener("submit",updatePassword);
 $("#forgot").onclick=async()=>{let email=$("#email").value.trim();if(!email){$("#login-msg").textContent="請先輸入 Email";return}let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});$("#login-msg").textContent=error?"寄送失敗："+error.message:"若帳號存在，將寄出重設密碼連結。"};
