@@ -152,7 +152,7 @@ const LOGIN_NAME_KEY="men_login_username";
 function esc(v=""){return String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderMarkdown(value=""){const source=String(value||"");if(window.marked&&window.DOMPurify)return window.DOMPurify.sanitize(window.marked.parse(source,{breaks:true,gfm:true}));return esc(source).split(String.fromCharCode(10)).join("<br>");}
 function setEditorMode(mode){const input=$("#field-content"),preview=$("#field-content-preview");if(!input||!preview)return;const edit=mode==="edit";input.hidden=!edit;preview.hidden=edit;preview.innerHTML=renderMarkdown(input.value);document.querySelectorAll("[data-editor-mode]").forEach(b=>b.classList.toggle("active",b.dataset.editorMode===mode));}
-function toast(s){const e=$("#toast");e.textContent=langTranslate(s);e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
+function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
 function clearLogin(){["username","email","password","new-password","confirm-password"].forEach(id=>{const e=$("#"+id);if(e)e.value=""});$("#recovery-msg").textContent="";$("#login-msg").textContent="";$("#recovery-form").hidden=true;$("#login-form").hidden=false;$("#forgot").hidden=false}
 function showLogin(){$("#app").hidden=true;$("#login").hidden=false;clearLogin();user=null}
 function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=loginUsername||user?.email||""}
