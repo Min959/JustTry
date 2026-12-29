@@ -16,14 +16,6 @@ async function loadCategories(){
  let {data,error}=await db.from("notebook_categories").select("*").order("sort_order").order("name");
  if(error)throw error;
  categories=data||[];
- if(!categories.some(c=>!c.parent_id)){
-  const rows=DEFAULT_CATEGORIES.map((name,i)=>({user_id:user.id,name,parent_id:null,sort_order:i}));
-  const ins=await db.from("notebook_categories").insert(rows);
-  if(ins.error)throw ins.error;
-  const again=await db.from("notebook_categories").select("*").order("sort_order").order("name");
-  if(again.error)throw again.error;
-  categories=again.data||[];
- }
 }
 function mains(){return categories.filter(c=>!c.parent_id)}
 function subsOf(parentId){return categories.filter(c=>c.parent_id===parentId)}
@@ -61,6 +53,7 @@ function fillSubSelect(mainId,selected=""){
  el.value=subs.some(s=>s.name===selected)?selected:"";
 }
 function openEditor(id=null){
+ if(!mains().length){toast("Please create a main category before adding a note.");view("categories");return}
  editingId=id;let n=notes.find(x=>x.id===id)||{};
  $("#modal-title").textContent=id?"Edit Note":"New Note";
  const main=mains().find(c=>c.name===(n.category||""))||mains()[0];
