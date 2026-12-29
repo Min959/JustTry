@@ -5,6 +5,7 @@ let sessionTimer=null;
 const DEFAULT_CATEGORIES=["Daily Life","Work & Career","Travel & Situations","Learning & Reflection"];
 const RELEASES=[{version:"2.2.0",date:"2026-12-28",title:"Custom Username Login Security",items:["Added custom username sign-in through a Supabase Edge Function.","Username-to-email mappings are stored in a private Supabase schema and are never exposed to the browser.","Supabase Auth continues to verify the existing password and preserves existing notes and RLS permissions.","Password reset links are sent to the registered email address."]},{version:"2.1.0",date:"2026-12-27",title:"Category Management and Mobile Improvements",items:["Removed note tags and related interface elements.","Added category and subcategory management, synced with Supabase.","Note editor now uses linked dropdowns for categories and subcategories.","Added JSON and CSV import/export to notebook statistics.","Improved mobile navigation, note cards, forms, and editor dialogs."]},{version:"2.0.0",date:"2026-12-27",title:"Notebook Structure Update",items:["Unified the experience into one notebook with four main categories and custom subcategories.","Added a statistics page and release history.","Removed vocabulary quizzes and learning statistics."]},{version:"1.0.0",date:"2026-12-21",title:"Initial Private Notebook Release",items:["Added email/password sign-in and password reset."]}];
 let db,user,notes=[],categories=[],editingId=null,loginUsername="";
+let reviewHistory=[],reviewQueue=[],reviewIndex=0,reviewRevealed=false,reviewSessionId=null,reviewScope={category:"",subcategory:""};
 const LOGIN_NAME_KEY="men_login_username";
 function esc(v=""){return String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
@@ -41,12 +42,53 @@ function renderStats(){
  const recent=[...notes].sort((a,b)=>new Date(b.updated_at||b.created_at)-new Date(a.updated_at||a.created_at)).slice(0,8);
  $("#recent-notes").innerHTML=recent.map(n=>'<p><b>'+esc(n.title)+'</b><span class="muted recent-meta">'+esc(n.category)+' / '+esc(n.subcategory||"No subcategory")+' · '+new Date(n.updated_at||n.created_at).toLocaleDateString("en-US")+'</span></p>').join("")||'<p class="muted">No notes yet.</p>';
 }
+function renderReviewSetup(){
+ const main=$("#review-category"),sub=$("#review-subcategory");if(!main||!sub)return;
+ const oldMain=reviewScope.category,oldSub=reviewScope.subcategory;
+ main.innerHTML='<option value="">All Notes</option>'+mains().map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join("");
+ main.value=mains().some(c=>c.name===oldMain)?oldMain:"";reviewScope.category=main.value;
+ const parent=mains().find(c=>c.name===main.value);const children=parent?subsOf(parent.id):[];
+ sub.innerHTML='<option value="">All Subcategories</option>'+children.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join("");
+ sub.value=children.some(c=>c.name===oldSub)?oldSub:"";reviewScope.subcategory=sub.value;
+ const eligible=notes.filter(n=>(!main.value||n.category===main.value)&&(!sub.value||n.subcategory===sub.value));
+ $("#review-available").textContent=eligible.length+' notes available · up to 20 questions per session';
+}
+function renderReviewQuestion(){
+ const area=$("#review-question");if(!area)return;
+ if(reviewIndex>=reviewQueue.length){area.innerHTML='<div class="review-finish"><span class="eyebrow">SESSION COMPLETE</span><h2>Review complete</h2><p>You reviewed '+reviewQueue.length+' notes.</p><button class="btn primary" id="review-again">Start Another Session</button> <button class="btn outline" id="review-see-progress">View Progress</button></div>';return}
+ const n=reviewQueue[reviewIndex];
+ area.innerHTML='<div class="review-progress-line"><span>Question '+(reviewIndex+1)+' of '+reviewQueue.length+'</span><span>'+(Math.round(reviewIndex/reviewQueue.length*100))+'% complete</span></div><div class="review-track"><i style="width:'+((reviewIndex)/reviewQueue.length*100)+'%"></i></div><div class="review-prompt"><div class="note-meta"><span class="tag">'+esc(n.category||"Uncategorized")+'</span>'+(n.subcategory?'<span class="tag">'+esc(n.subcategory)+'</span>':"")+'</div><p class="eyebrow">RECALL THIS NOTE</p><h2>'+esc(n.title)+'</h2><p class="muted">Try to recall the key information before revealing your note.</p>'+(reviewRevealed?'<div class="review-answer"><p>'+esc(n.content).replace(/\n/g,"<br>")+'</p></div><div class="review-actions"><button class="btn primary" id="review-known">✓ I remembered</button><button class="btn outline" id="review-missed">↻ Need to review</button></div>':'<button class="btn primary" id="review-reveal">Reveal Note</button>')+'</div>';
+}
+function startReview(){
+ const cat=$("#review-category").value,sub=$("#review-subcategory").value;
+ let pool=notes.filter(n=>(!cat||n.category===cat)&&(!sub||n.subcategory===sub));
+ if(!pool.length){toast("No notes found in this selection.");return}
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ reviewQueue=pool.slice(0,20);reviewIndex=0;reviewRevealed=false;reviewSessionId=crypto.randomUUID();reviewScope={category:cat,subcategory:sub};
+ $("#review-setup").hidden=true;$("#review-question").hidden=false;renderReviewQuestion();
+}
+async function recordReview(remembered){
+ const n=reviewQueue[reviewIndex];
+ const {error}=await db.from("notebook_review_history").insert({user_id:user.id,session_id:reviewSessionId,note_id:n.id,note_title:n.title,category:n.category||"",subcategory:n.subcategory||"",remembered});
+ if(error){toast("Could not save review progress: "+error.message);return}
+ reviewHistory.unshift({user_id:user.id,session_id:reviewSessionId,note_id:n.id,note_title:n.title,category:n.category||"",subcategory:n.subcategory||"",remembered,reviewed_at:new Date().toISOString()});
+ reviewIndex++;reviewRevealed=false;renderReviewQuestion();
+}
+function renderReviewProgress(){
+ const el=$("#review-progress-content");if(!el)return;
+ const total=reviewHistory.length,known=reviewHistory.filter(x=>x.remembered).length,missed=total-known,sessions=new Set(reviewHistory.map(x=>x.session_id)).size,rate=total?Math.round(known/total*100):0;
+ const cards='<div class="stats">'+stat("Reviewed",total,"answers recorded")+stat("Remembered",known,"marked as remembered")+stat("Need Review",missed,"marked for another review")+stat("Accuracy",rate+"%","across all reviews")+'</div><div class="stats">'+stat("Sessions",sessions,"completed or in progress")+stat("Notes",new Set(reviewHistory.map(x=>x.note_id)).size,"unique notes reviewed")+'</div>';
+ const grouped={};reviewHistory.forEach(x=>{const k=x.category||"Uncategorized";grouped[k]??={total:0,known:0};grouped[k].total++;if(x.remembered)grouped[k].known++});
+ const byCat=Object.entries(grouped).map(([k,v])=>'<div class="progress-category"><div><b>'+esc(k)+'</b><span>'+v.known+'/'+v.total+' remembered · '+Math.round(v.known/v.total*100)+'%</span></div><div class="review-track"><i style="width:'+(v.known/v.total*100)+'%"></i></div></div>').join("");
+ const latest=reviewHistory.slice(0,25).map(x=>'<div class="review-history-row"><div><b>'+esc(x.note_title||"Untitled note")+'</b><small>'+esc(x.category||"Uncategorized")+(x.subcategory?' / '+esc(x.subcategory):"")+' · '+new Date(x.reviewed_at).toLocaleString()+'</small></div><span class="review-result '+(x.remembered?'known':'missed')+'">'+(x.remembered?'Remembered':'Review again')+'</span></div>').join("");
+ el.innerHTML=cards+'<div class="panel"><h2>Progress by Main Category</h2>'+(byCat||'<p class="muted">No review data yet.</p>')+'</div><div class="panel"><h2>Recent Review Activity</h2>'+(latest||'<p class="muted">Complete your first review session to see your progress here.</p>')+'</div>';
+}
 function renderRelease(){$("#release-list").innerHTML=RELEASES.map(r=>'<article class="release-item"><h3>Version '+esc(r.version)+' — '+esc(r.title)+'</h3><small>'+esc(r.date)+'</small><ul>'+r.items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></article>').join("")}
 function renderCategories(){
  $("#category-manager").innerHTML=mains().map(main=>'<article class="category-manage-card"><div class="manage-head"><div><span class="eyebrow">Main Category</span><h3>'+esc(main.name)+'</h3></div><div class="manage-actions"><button class="mini" data-rename-main="'+main.id+'">Rename</button><button class="mini danger" data-delete-main="'+main.id+'">Delete</button></div></div><div class="sub-list">'+(subsOf(main.id).map(s=>'<div class="sub-row"><span>'+esc(s.name)+'</span><div><button class="mini" data-rename-sub="'+s.id+'">Rename</button><button class="mini danger" data-delete-sub="'+s.id+'">Delete</button></div></div>').join("")||'<p class="muted">No subcategories yet</p>')+'</div><button class="btn outline add-sub" data-add-sub="'+main.id+'">＋ Add Subcategory</button></article>').join("");
 }
-function view(id){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("active",e.id===id));document.querySelectorAll("nav [data-view]").forEach(e=>e.classList.toggle("active",e.dataset.view===id));if(id==="statistics")renderStats();if(id==="categories")renderCategories();if(id==="release")renderRelease()}
-async function load(){await loadCategories();let {data,error}=await db.from("personal_notes").select("*").order("updated_at",{ascending:false});if(error)throw error;notes=data||[];renderNotes();renderStats();renderCategories();renderRelease()}
+function view(id){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("active",e.id===id));document.querySelectorAll("nav [data-view]").forEach(e=>e.classList.toggle("active",e.dataset.view===id));if(id==="statistics")renderStats();if(id==="categories")renderCategories();if(id==="release")renderRelease();if(id==="review-quiz")renderReviewSetup();if(id==="review-progress")renderReviewProgress()}
+async function load(){await loadCategories();let {data,error}=await db.from("personal_notes").select("*").order("updated_at",{ascending:false});if(error)throw error;notes=data||[];const history=await db.from("notebook_review_history").select("*").order("reviewed_at",{ascending:false});if(history.error)throw history.error;reviewHistory=history.data||[];renderNotes();renderStats();renderCategories();renderRelease();renderReviewSetup();renderReviewProgress()}
 function fillSubSelect(mainId,selected=""){
  const el=$("#field-subcategory");const subs=subsOf(mainId);
  el.innerHTML='<option value="">No Subcategory</option>'+subs.map(s=>'<option value="'+esc(s.name)+'">'+esc(s.name)+'</option>').join("");
@@ -112,7 +154,12 @@ async function init(){
 }
 $("#login-form").addEventListener("submit",login);$("#recovery-form").addEventListener("submit",updatePassword);
 $("#forgot").onclick=async()=>{let email=prompt("Enter the email address registered with Supabase to receive a password reset link:");if(!email||!email.trim())return;let {error}=await db.auth.resetPasswordForEmail(email.trim(),{redirectTo:location.origin+location.pathname});$("#login-msg").textContent=error?"Failed to send: "+error.message:"If this email is registered, a password reset link will be sent."};
-$("#logout").onclick=()=>logout(false);$("#add-note").onclick=()=>openEditor();$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;
+$("#logout").onclick=()=>logout(false);$("#add-note").onclick=()=>openEditor();
+$("#review-start").onclick=startReview;
+$("#review-category").onchange=()=>{reviewScope.category=$("#review-category").value;reviewScope.subcategory="";renderReviewSetup()};
+$("#review-subcategory").onchange=()=>{reviewScope.subcategory=$("#review-subcategory").value;renderReviewSetup()};
+$("#review-reset").onclick=()=>{$("#review-setup").hidden=false;$("#review-question").hidden=true};
+document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="review-reveal"){reviewRevealed=true;renderReviewQuestion()}if(b.id==="review-known")recordReview(true);if(b.id==="review-missed")recordReview(false);if(b.id==="review-again"){reviewIndex=0;$("#review-setup").hidden=false;$("#review-question").hidden=true;renderReviewSetup()}if(b.id==="review-see-progress")view("review-progress")});$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;
 $("#search").oninput=renderNotes;$("#category-filter").onchange=()=>{renderFilters();renderNotes()};$("#subcategory-filter").onchange=renderNotes;
 document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));
 $("#add-main").onclick=addMain;$("#export-json").onclick=exportJSON;$("#export-csv").onclick=exportCSV;$("#import-trigger").onclick=()=>$("#import-file").click();$("#import-file").onchange=e=>{if(e.target.files[0])importFile(e.target.files[0])};
