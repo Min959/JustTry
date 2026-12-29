@@ -131,7 +131,7 @@ function initLanguage(){
  $("#language-toggle")?.addEventListener("click",()=>setLanguage(uiLanguage==="en"?"zh-TW":"en"));
  const observer=new MutationObserver(records=>records.forEach(record=>{
   if(record.type==="childList")record.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)applyLanguage(n);else if(n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim()&&!n.parentElement?.closest("script,style,code,pre,.note-content,.tag,.note-card h3,.category-manage-card h3")){if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);const translated=langTranslate(LANG_TEXT_NODES.get(n));if(n.nodeValue!==translated)n.nodeValue=translated;}});
-  else if(record.type==="characterData"){const n=record.target;if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);n.nodeValue=langTranslate(LANG_TEXT_NODES.get(n));}
+  else if(record.type==="characterData"){const n=record.target;if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);const translated=langTranslate(LANG_TEXT_NODES.get(n));if(n.nodeValue!==translated)n.nodeValue=translated;}
   else if(record.type==="attributes"&&record.attributeName==="placeholder"){const el=record.target;let old=LANG_ATTRS.get(el);if(!old){old={};LANG_ATTRS.set(el,old)}if(old.placeholder===undefined)old.placeholder=el.getAttribute("placeholder")||"";const translated=langTranslate(old.placeholder);if(el.getAttribute("placeholder")!==translated)el.setAttribute("placeholder",translated);}
  }));
  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder"]});
