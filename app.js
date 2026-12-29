@@ -112,12 +112,12 @@ function applyLanguage(root=document.body){
   if(!node.nodeValue.trim())continue;
   if(node.parentElement?.closest("script,style,code,pre,.note-content,.tag,.note-card h3,.category-manage-card h3"))continue;
   if(!LANG_TEXT_NODES.has(node))LANG_TEXT_NODES.set(node,node.nodeValue);
-  node.nodeValue=langTranslate(LANG_TEXT_NODES.get(node));
+  const translated=langTranslate(LANG_TEXT_NODES.get(node));if(node.nodeValue!==translated)node.nodeValue=translated;
  }
  root.querySelectorAll?.("input[placeholder],textarea[placeholder]").forEach(el=>{
   let old=LANG_ATTRS.get(el);if(!old){old={};LANG_ATTRS.set(el,old)}
   if(old.placeholder===undefined)old.placeholder=el.getAttribute("placeholder")||"";
-  el.setAttribute("placeholder",langTranslate(old.placeholder));
+  const translated=langTranslate(old.placeholder);if(el.getAttribute("placeholder")!==translated)el.setAttribute("placeholder",translated);
  });
  const toggle=$("#language-toggle");
  if(toggle){toggle.querySelectorAll(".language-option").forEach((el,i)=>el.classList.toggle("active",uiLanguage==="en"?i===0:i===1));toggle.setAttribute("aria-label",uiLanguage==="en"?"Switch to Traditional Chinese":"切換為英文");}
@@ -130,9 +130,9 @@ function initLanguage(){
  applyLanguage();
  $("#language-toggle")?.addEventListener("click",()=>setLanguage(uiLanguage==="en"?"zh-TW":"en"));
  const observer=new MutationObserver(records=>records.forEach(record=>{
-  if(record.type==="childList")record.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)applyLanguage(n);else if(n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim()&&!n.parentElement?.closest("script,style,code,pre,.note-content,.tag,.note-card h3,.category-manage-card h3")){if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);n.nodeValue=langTranslate(LANG_TEXT_NODES.get(n));}});
+  if(record.type==="childList")record.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)applyLanguage(n);else if(n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim()&&!n.parentElement?.closest("script,style,code,pre,.note-content,.tag,.note-card h3,.category-manage-card h3")){if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);const translated=langTranslate(LANG_TEXT_NODES.get(n));if(n.nodeValue!==translated)n.nodeValue=translated;}});
   else if(record.type==="characterData"){const n=record.target;if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);n.nodeValue=langTranslate(LANG_TEXT_NODES.get(n));}
-  else if(record.type==="attributes"&&record.attributeName==="placeholder"){const el=record.target;let old=LANG_ATTRS.get(el);if(!old){old={};LANG_ATTRS.set(el,old)}if(old.placeholder===undefined)old.placeholder=el.getAttribute("placeholder")||"";el.setAttribute("placeholder",langTranslate(old.placeholder));}
+  else if(record.type==="attributes"&&record.attributeName==="placeholder"){const el=record.target;let old=LANG_ATTRS.get(el);if(!old){old={};LANG_ATTRS.set(el,old)}if(old.placeholder===undefined)old.placeholder=el.getAttribute("placeholder")||"";const translated=langTranslate(old.placeholder);if(el.getAttribute("placeholder")!==translated)el.setAttribute("placeholder",translated);}
  }));
  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder"]});
  const originalPrompt=window.prompt.bind(window),originalConfirm=window.confirm.bind(window);
