@@ -5,7 +5,7 @@ let sessionTimer=null;
 const DEFAULT_CATEGORIES=["Daily Life","Work & Career","Travel & Situations","Learning & Reflection"];
 const RELEASES=[{version:"2.2.0",date:"2026-12-28",title:"Custom Username Login Security",items:["Added custom username sign-in through a Supabase Edge Function.","Username-to-email mappings are stored in a private Supabase schema and are never exposed to the browser.","Supabase Auth continues to verify the existing password and preserves existing notes and RLS permissions.","Password reset links are sent to the registered email address."]},{version:"2.1.0",date:"2026-12-27",title:"Category Management and Mobile Improvements",items:["Removed note tags and related interface elements.","Added category and subcategory management, synced with Supabase.","Note editor now uses linked dropdowns for categories and subcategories.","Added JSON and CSV import/export to notebook statistics.","Improved mobile navigation, note cards, forms, and editor dialogs."]},{version:"2.0.0",date:"2026-12-27",title:"Notebook Structure Update",items:["Unified the experience into one notebook with four main categories and custom subcategories.","Added a statistics page and release history.","Removed vocabulary quizzes and learning statistics."]},{version:"1.0.0",date:"2026-12-21",title:"Initial Private Notebook Release",items:["Added email/password sign-in and password reset."]}];
 let db,user,notes=[],categories=[],editingId=null,loginUsername="";
-let reviewHistory=[],reviewQueue=[],reviewIndex=0,reviewRevealed=false,reviewSessionId=null,reviewScope={category:"",subcategory:""};
+let reviewHistory=[],reviewQueue=[],reviewIndex=0,reviewRevealed=false,reviewSessionId=null,reviewScope={category:"",subcategory:""},reviewTableReady=false;
 const LOGIN_NAME_KEY="men_login_username";
 function esc(v=""){return String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
@@ -68,6 +68,7 @@ function startReview(){
  $("#review-setup").hidden=true;$("#review-question").hidden=false;renderReviewQuestion();
 }
 async function recordReview(remembered){
+ if(!reviewTableReady){toast("Review tracking is not set up yet. Please run supabase/review_tracking.sql in Supabase SQL Editor.");return}
  const n=reviewQueue[reviewIndex];
  const {error}=await db.from("notebook_review_history").insert({user_id:user.id,session_id:reviewSessionId,note_id:n.id,note_title:n.title,category:n.category||"",subcategory:n.subcategory||"",remembered});
  if(error){toast("Could not save review progress: "+error.message);return}
@@ -88,7 +89,7 @@ function renderCategories(){
  $("#category-manager").innerHTML=mains().map(main=>'<article class="category-manage-card"><div class="manage-head"><div><span class="eyebrow">Main Category</span><h3>'+esc(main.name)+'</h3></div><div class="manage-actions"><button class="mini" data-rename-main="'+main.id+'">Rename</button><button class="mini danger" data-delete-main="'+main.id+'">Delete</button></div></div><div class="sub-list">'+(subsOf(main.id).map(s=>'<div class="sub-row"><span>'+esc(s.name)+'</span><div><button class="mini" data-rename-sub="'+s.id+'">Rename</button><button class="mini danger" data-delete-sub="'+s.id+'">Delete</button></div></div>').join("")||'<p class="muted">No subcategories yet</p>')+'</div><button class="btn outline add-sub" data-add-sub="'+main.id+'">＋ Add Subcategory</button></article>').join("");
 }
 function view(id){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("active",e.id===id));document.querySelectorAll("nav [data-view]").forEach(e=>e.classList.toggle("active",e.dataset.view===id));if(id==="statistics")renderStats();if(id==="categories")renderCategories();if(id==="release")renderRelease();if(id==="review-quiz")renderReviewSetup();if(id==="review-progress")renderReviewProgress()}
-async function load(){await loadCategories();let {data,error}=await db.from("personal_notes").select("*").order("updated_at",{ascending:false});if(error)throw error;notes=data||[];const history=await db.from("notebook_review_history").select("*").order("reviewed_at",{ascending:false});if(history.error)throw history.error;reviewHistory=history.data||[];renderNotes();renderStats();renderCategories();renderRelease();renderReviewSetup();renderReviewProgress()}
+async function load(){await loadCategories();let {data,error}=await db.from("personal_notes").select("*").order("updated_at",{ascending:false});if(error)throw error;notes=data||[];const history=await db.from("notebook_review_history").select("*").order("reviewed_at",{ascending:false});reviewTableReady=!history.error;reviewHistory=history.error?[]:(history.data||[]);renderNotes();renderStats();renderCategories();renderRelease();renderReviewSetup();renderReviewProgress()}
 function fillSubSelect(mainId,selected=""){
  const el=$("#field-subcategory");const subs=subsOf(mainId);
  el.innerHTML='<option value="">No Subcategory</option>'+subs.map(s=>'<option value="'+esc(s.name)+'">'+esc(s.name)+'</option>').join("");
