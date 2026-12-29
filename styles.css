@@ -26,3 +26,8 @@ main{padding:38px clamp(18px,4vw,55px);min-width:0}.view{display:none}.view.acti
 .sub-manager-actions{display:flex;gap:12px;flex-wrap:wrap}
 .sub-manager-actions button:disabled{opacity:.35;cursor:not-allowed}
 .category-manage-card>.add-sub{margin-top:auto}
+
+
+/* Markdown Guide */
+.markdown-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.markdown-guide .panel{min-width:0;margin:0}.markdown-guide .panel h2{margin-bottom:8px}.markdown-guide pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 15px;margin:12px 0 0;border:1px solid var(--line);border-radius:9px;background:#091321;color:#cbd8e9;font:12px/1.8 Consolas,monospace}.markdown-guide code{font-family:Consolas,monospace}.markdown-guide-tip{grid-column:1/-1}.markdown-guide-tip ol{padding-left:22px;color:#c2cede}.markdown-guide-tip li{padding:3px 0}
+@media(max-width:640px){.markdown-guide{grid-template-columns:1fr}.markdown-guide-tip{grid-column:auto}}
