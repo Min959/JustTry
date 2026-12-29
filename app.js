@@ -159,7 +159,7 @@ $("#logout").onclick=()=>logout(false);$("#add-note").onclick=()=>openEditor();
 $("#review-start").onclick=startReview;
 $("#review-category").onchange=()=>{reviewScope.category=$("#review-category").value;reviewScope.subcategory="";renderReviewSetup()};
 $("#review-subcategory").onchange=()=>{reviewScope.subcategory=$("#review-subcategory").value;renderReviewSetup()};
-$("#review-reset").onclick=()=>{$("#review-setup").hidden=false;$("#review-question").hidden=true};
+
 document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="review-reveal"){reviewRevealed=true;renderReviewQuestion()}if(b.id==="review-known")recordReview(true);if(b.id==="review-missed")recordReview(false);if(b.id==="review-again"){reviewIndex=0;$("#review-setup").hidden=false;$("#review-question").hidden=true;renderReviewSetup()}if(b.id==="review-see-progress")view("review-progress")});$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;
 $("#search").oninput=renderNotes;$("#category-filter").onchange=()=>{renderFilters();renderNotes()};$("#subcategory-filter").onchange=renderNotes;
 document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));
