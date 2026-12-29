@@ -9,6 +9,7 @@ let reviewHistory=[],reviewQueue=[],reviewIndex=0,reviewRevealed=false,reviewSes
 const LOGIN_NAME_KEY="men_login_username";
 function esc(v=""){return String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderMarkdown(value=""){const source=String(value||"");if(window.marked&&window.DOMPurify)return window.DOMPurify.sanitize(window.marked.parse(source,{breaks:true,gfm:true}));return esc(source).split(String.fromCharCode(10)).join("<br>");}
+function setEditorMode(mode){const input=$("#field-content"),preview=$("#field-content-preview");if(!input||!preview)return;const edit=mode==="edit";input.hidden=!edit;preview.hidden=edit;preview.innerHTML=renderMarkdown(input.value);document.querySelectorAll("[data-editor-mode]").forEach(b=>b.classList.toggle("active",b.dataset.editorMode===mode));}
 function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
 function clearLogin(){["username","email","password","new-password","confirm-password"].forEach(id=>{const e=$("#"+id);if(e)e.value=""});$("#recovery-msg").textContent="";$("#login-msg").textContent="";$("#recovery-form").hidden=true;$("#login-form").hidden=false;$("#forgot").hidden=false}
 function showLogin(){$("#app").hidden=true;$("#login").hidden=false;clearLogin();user=null}
@@ -103,6 +104,9 @@ function openEditor(id=null){
  const main=mains().find(c=>c.name===(n.category||""))||mains()[0];
  $("#fields").innerHTML='<label>Main Category<select id="field-category" name="category" required>'+mains().map(c=>'<option value="'+esc(c.name)+'" '+(main&&c.id===main.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>Subcategory<select id="field-subcategory" name="subcategory"></select></label><label>Note Title<input name="title" required maxlength="180" value="'+esc(n.title||"")+'" placeholder="Give this note a title"></label><label>Note Content<textarea name="content" required placeholder="Write your notes, examples, ideas, or anything you want to remember…">'+esc(n.content||"")+'</textarea></label>';
  fillSubSelect(main?.id,n.subcategory||"");
+  $("#field-content").insertAdjacentHTML("beforebegin",'<div class="editor-toolbar"><div class="editor-mode"><button type="button" class="mini active" data-editor-mode="edit">Edit</button><button type="button" class="mini" data-editor-mode="preview">Preview</button></div><span>Markdown supported</span></div>');
+  $("#field-content").insertAdjacentHTML("afterend",'<div id="field-content-preview" class="markdown-preview" hidden></div><small class="editor-help">Examples: # Heading · **bold** · *italic* · - list · 1. numbered list · &gt; quote · code</small>');
+  $("#field-content").addEventListener("input",()=>{if(!$("#field-content-preview").hidden)setEditorMode("preview")});
  $("#field-category").onchange=()=>{const c=mains().find(x=>x.name===$("#field-category").value);fillSubSelect(c?.id,"")};
  $("#modal").hidden=false;
 }
@@ -161,7 +165,7 @@ $("#review-start").onclick=startReview;
 $("#review-category").onchange=()=>{reviewScope.category=$("#review-category").value;reviewScope.subcategory="";renderReviewSetup()};
 $("#review-subcategory").onchange=()=>{reviewScope.subcategory=$("#review-subcategory").value;renderReviewSetup()};
 
-document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="review-reveal"){reviewRevealed=true;renderReviewQuestion()}if(b.id==="review-known")recordReview(true);if(b.id==="review-missed")recordReview(false);if(b.id==="review-again"){reviewIndex=0;$("#review-setup").hidden=false;$("#review-question").hidden=true;renderReviewSetup()}if(b.id==="review-see-progress")view("review-progress")});$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;
+document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.editorMode){setEditorMode(b.dataset.editorMode)}if(b.id==="review-reveal"){reviewRevealed=true;renderReviewQuestion()}if(b.id==="review-known")recordReview(true);if(b.id==="review-missed")recordReview(false);if(b.id==="review-again"){reviewIndex=0;$("#review-setup").hidden=false;$("#review-question").hidden=true;renderReviewSetup()}if(b.id==="review-see-progress")view("review-progress")});$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;
 $("#search").oninput=renderNotes;$("#category-filter").onchange=()=>{renderFilters();renderNotes()};$("#subcategory-filter").onchange=renderNotes;
 document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));
 $("#add-main").onclick=addMain;$("#export-json").onclick=exportJSON;$("#export-csv").onclick=exportCSV;$("#import-trigger").onclick=()=>$("#import-file").click();$("#import-file").onchange=e=>{if(e.target.files[0])importFile(e.target.files[0])};
