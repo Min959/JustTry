@@ -65,7 +65,36 @@ const LANG_ZH_MAP={
 "Import failed: ":"匯入失敗：","Successfully imported ":"成功匯入 "," notes":" 則筆記","The CSV file is empty":"CSV 檔案是空的","No notes to import":"沒有可匯入的筆記","No notes with both title and content were found":"找不到同時包含標題與內容的筆記",
 "Export JSON Backup":"匯出 JSON 備份","JSON backup exported":"已匯出 JSON 備份","CSV exported":"已匯出 CSV",
 "CSV columns: category, subcategory, title, content, created_at, updated_at. JSON must use this notebook’s backup format.":"CSV 欄位：category、subcategory、title、content、created_at、updated_at。JSON 必須使用本筆記本的備份格式。",
-"Version ":"版本 ","Added ":"新增：","Removed ":"移除：","Improved ":"改善："
+"Version ":"版本 ","Added ":"新增：","Removed ":"移除：","Improved ":"改善：",
+"Note Title":"筆記標題","Note Content":"筆記內容","No subcategory":"不指定子分類","No Subcategory":"不指定子分類",
+"MAIN CATEGORY":"主分類","SUBCATEGORY":"子分類","No main categories yet. Add a main category to get started.":"目前沒有主分類。請先新增主分類。",
+"Uncategorized":"未分類","No subcategory":"無子分類","Main Category Breakdown":"主分類統計","Subcategory":"子分類",
+"Need Review":"需要複習","Review again":"再次複習","Remembered":"已記住","Review Progress":"複習進度",
+"Added subtle ruled lines to the note editor for easier reading and writing.":"筆記編輯器新增淡色橫線，讓閱讀與書寫更方便。",
+"Note content supports Markdown headings, bold, italic, lists, quotes, and code.":"筆記內容支援 Markdown 標題、粗體、斜體、清單、引用與程式碼格式。",
+"Formatted Markdown is displayed in note cards and review answers; the original text is preserved.":"筆記卡片與複習答案會以 Markdown 格式呈現，原始文字則完整保留。",
+"Added a Review Quiz tab with all-notes, main-category, and subcategory selection.":"新增複習測驗頁籤，可選擇所有筆記、主分類或子分類。",
+"Added active recall: reveal each note after trying to remember it, then mark Remembered or Need to Review.":"新增主動回想功能：先嘗試回想，再顯示筆記，並標記是否記住或需要複習。",
+"Each review session contains up to 20 randomly selected notes.":"每次複習最多隨機挑選 20 則筆記。",
+"Added a Review Progress tab with review totals, remembered rate, category progress, and recent activity.":"新增複習進度頁籤，顯示複習總數、記憶率、分類進度與最近紀錄。",
+"Review history is stored securely in Supabase and shared across devices.":"複習紀錄安全地儲存在 Supabase，並可跨裝置同步。",
+"Added custom username sign-in through a Supabase Edge Function.":"透過 Supabase Edge Function 新增自訂帳號登入。",
+"Username-to-email mappings are stored in a private Supabase schema and are never exposed to the browser.":"帳號與電子郵件的對應資料儲存在私有 Supabase schema，不會暴露給瀏覽器。",
+"Supabase Auth continues to verify the existing password and preserves existing notes and RLS permissions.":"仍由 Supabase Auth 驗證原有密碼，並保留既有筆記與 RLS 權限。",
+"Password reset links are sent to the registered email address.":"密碼重設連結會寄送至已註冊的電子郵件地址。",
+"Removed note tags and related interface elements.":"移除筆記標籤及相關介面。",
+"Added category and subcategory management, synced with Supabase.":"新增主分類與子分類管理，並與 Supabase 同步。",
+"Note editor now uses linked dropdowns for categories and subcategories.":"筆記編輯器改用連動下拉選單選擇分類與子分類。",
+"Added JSON and CSV import/export to notebook statistics.":"筆記統計頁新增 JSON 與 CSV 匯入／匯出功能。",
+"Improved mobile navigation, note cards, forms, and editor dialogs.":"改善手機版導覽、筆記卡片、表單與編輯視窗。",
+"Unified the experience into one notebook with four main categories and custom subcategories.":"整合為單一筆記本，使用四個主分類與自訂子分類。",
+"Added a statistics page and release history.":"新增統計頁面與版本更新紀錄。",
+"Removed vocabulary quizzes and learning statistics.":"移除單字測驗與學習統計功能。",
+"Added email/password sign-in and password reset.":"新增電子郵件／密碼登入與密碼重設功能。",
+"Total Notes":"筆記總數","Subcategories":"子分類數","Updated Today":"今日更新","Main Category":"主分類",
+"Importing adds notes without overwriting existing notes. Continue?":"匯入只會新增筆記，不會覆蓋現有筆記。是否繼續？",
+"The file contains ":"檔案包含 "," records, of which ":" 筆資料，其中 "," records match the expected format. Importing adds notes and will not overwrite existing notes. Continue?":" 筆符合預期格式。匯入只會新增筆記，不會覆蓋現有筆記。是否繼續？"
+
 };
 const LANG_TEXT_NODES=new WeakMap();
 const LANG_ATTRS=new WeakMap();
