@@ -31,3 +31,8 @@ main{padding:38px clamp(18px,4vw,55px);min-width:0}.view{display:none}.view.acti
 /* Markdown Guide */
 .markdown-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.markdown-guide .panel{min-width:0;margin:0}.markdown-guide .panel h2{margin-bottom:8px}.markdown-guide pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 15px;margin:12px 0 0;border:1px solid var(--line);border-radius:9px;background:#091321;color:#cbd8e9;font:12px/1.8 Consolas,monospace}.markdown-guide code{font-family:Consolas,monospace}.markdown-guide-tip{grid-column:1/-1}.markdown-guide-tip ol{padding-left:22px;color:#c2cede}.markdown-guide-tip li{padding:3px 0}
 @media(max-width:640px){.markdown-guide{grid-template-columns:1fr}.markdown-guide-tip{grid-column:auto}}
+
+
+/* Language switch */
+.header-right{gap:10px}.language-switch{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#ffffff08;color:var(--muted);cursor:pointer;font-size:11px;font-weight:700;min-height:36px}.language-switch .language-option.active{color:var(--accent-strong)}.language-divider{color:#53647c;font-weight:400}.language-switch:hover{border-color:#526987;background:#9bb8dc14}
+@media(max-width:640px){.header-right{gap:6px}.language-switch{padding:6px 8px;font-size:10px;min-height:34px}}
