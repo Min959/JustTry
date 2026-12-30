@@ -173,8 +173,8 @@ function renderFilters(){
  $("#subcategory-filter").value=oldSub;
 }
 function renderNotes(){
- renderFilters();const q=$("#search").value.trim().toLowerCase(),cat=$("#category-filter").value,sub=$("#subcategory-filter").value;
- const arr=notes.filter(n=>(!cat||n.category===cat)&&(!sub||n.subcategory===sub)&&(!q||[n.title,n.content,n.category,n.subcategory].join(" ").toLowerCase().includes(q)));
+  renderFilters();const cat=$("#category-filter").value,sub=$("#subcategory-filter").value;
+  const arr=notes.filter(n=>(!cat||n.category===cat)&&(!sub||n.subcategory===sub));
  $("#notes-list").innerHTML=arr.map(n=>'<article class="note-card"><div class="note-meta"><span class="tag">'+esc(n.category||"Uncategorized")+'</span>'+(n.subcategory?'<span class="tag">'+esc(n.subcategory)+'</span>':"")+'<span>'+new Date(n.updated_at||n.created_at).toLocaleDateString("en-US")+'</span></div><h3>'+esc(n.title)+'</h3><div class="note-content">'+renderMarkdown(n.content)+'</div><div class="note-actions"><button class="mini" data-edit="'+n.id+'">Edit</button><button class="mini danger" data-delete="'+n.id+'">Delete</button></div></article>').join("")||'<p class="muted empty">No notes yet. Select “New Note” to get started.</p>';
 }
 function stat(a,b,c){return '<div class="stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+c+'</small></div>'}
@@ -268,8 +268,6 @@ $("#login-form").addEventListener("submit",login);$("#recovery-form").addEventLi
 $("#forgot").onclick=async()=>{let email=prompt("Enter the email address registered with Supabase to receive a password reset link:");if(!email||!email.trim())return;let {error}=await db.auth.resetPasswordForEmail(email.trim(),{redirectTo:location.origin+location.pathname});$("#login-msg").textContent=error?"Failed to send: "+error.message:"If this email is registered, a password reset link will be sent."};
 $("#logout").onclick=()=>logout(false);$("#add-note").onclick=()=>openEditor();
 
-$("#review-category").onchange=()=>{reviewScope.category=$("#review-category").value;reviewScope.subcategory="";renderReviewSetup()};
-$("#review-subcategory").onchange=()=>{reviewScope.subcategory=$("#review-subcategory").value;renderReviewSetup()};
 
 document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.editorMode){setEditorMode(b.dataset.editorMode)}if(b.dataset.mdAction)applyMarkdownAction(b.dataset.mdAction)});$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;
 $("#category-filter").onchange=()=>{renderFilters();renderNotes()};$("#subcategory-filter").onchange=renderNotes;
