@@ -110,7 +110,7 @@ function applyLanguage(root=document.body){
  let node;
  while((node=walker.nextNode())){
   if(!node.nodeValue.trim())continue;
-  if(node.parentElement?.closest("script,style,code,pre,.note-content,.tag,.note-card h3,.category-manage-card h3"))continue;
+  if(node.parentElement?.closest("#login,script,style,code,pre,.note-content,.tag,.note-card h3,.category-manage-card h3"))continue;
   if(!LANG_TEXT_NODES.has(node))LANG_TEXT_NODES.set(node,node.nodeValue);
   const translated=langTranslate(LANG_TEXT_NODES.get(node));if(node.nodeValue!==translated)node.nodeValue=translated;
  }
@@ -119,7 +119,7 @@ function applyLanguage(root=document.body){
   if(old.placeholder===undefined)old.placeholder=el.getAttribute("placeholder")||"";
   const translated=langTranslate(old.placeholder);if(el.getAttribute("placeholder")!==translated)el.setAttribute("placeholder",translated);
  });
- document.querySelectorAll("#language-toggle,#login-language-toggle").forEach(toggle=>{toggle.querySelectorAll(".language-option").forEach((el,i)=>el.classList.toggle("active",uiLanguage==="en"?i===0:i===1));toggle.setAttribute("aria-label",uiLanguage==="en"?"Switch to Traditional Chinese":"切換為英文");});
+ document.querySelectorAll("#language-toggle").forEach(toggle=>{toggle.querySelectorAll(".language-option").forEach((el,i)=>el.classList.toggle("active",uiLanguage==="en"?i===0:i===1));toggle.setAttribute("aria-label",uiLanguage==="en"?"Switch to Traditional Chinese":"切換為英文");});
  document.documentElement.lang=uiLanguage==="zh-TW"?"zh-Hant":"en";
 }
 function setLanguage(lang){
@@ -127,9 +127,9 @@ function setLanguage(lang){
 }
 function initLanguage(){
  applyLanguage();
- document.querySelectorAll("#language-toggle,#login-language-toggle").forEach(toggle=>toggle.addEventListener("click",()=>setLanguage(uiLanguage==="en"?"zh-TW":"en")));
+ document.querySelectorAll("#language-toggle").forEach(toggle=>toggle.addEventListener("click",()=>setLanguage(uiLanguage==="en"?"zh-TW":"en")));
  const observer=new MutationObserver(records=>records.forEach(record=>{
-  if(record.type==="childList")record.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)applyLanguage(n);else if(n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim()&&!n.parentElement?.closest("script,style,code,pre,.note-content,.tag,.note-card h3,.category-manage-card h3")){if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);const translated=langTranslate(LANG_TEXT_NODES.get(n));if(n.nodeValue!==translated)n.nodeValue=translated;}});
+  if(record.type==="childList")record.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)applyLanguage(n);else if(n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim()&&!n.parentElement?.closest("#login,script,style,code,pre,.note-content,.tag,.note-card h3,.category-manage-card h3")){if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);const translated=langTranslate(LANG_TEXT_NODES.get(n));if(n.nodeValue!==translated)n.nodeValue=translated;}});
   else if(record.type==="characterData"){const n=record.target;if(!LANG_TEXT_NODES.has(n))LANG_TEXT_NODES.set(n,n.nodeValue);const translated=langTranslate(LANG_TEXT_NODES.get(n));if(n.nodeValue!==translated)n.nodeValue=translated;}
   else if(record.type==="attributes"&&record.attributeName==="placeholder"){const el=record.target;let old=LANG_ATTRS.get(el);if(!old){old={};LANG_ATTRS.set(el,old)}if(old.placeholder===undefined)old.placeholder=el.getAttribute("placeholder")||"";const translated=langTranslate(old.placeholder);if(el.getAttribute("placeholder")!==translated)el.setAttribute("placeholder",translated);}
  }));
@@ -175,7 +175,7 @@ function renderFilters(){
 function renderNotes(){
   renderFilters();const cat=$("#category-filter").value,sub=$("#subcategory-filter").value;
   const arr=notes.filter(n=>(!cat||n.category===cat)&&(!sub||n.subcategory===sub));
- $("#notes-list").innerHTML=arr.map(n=>'<article class="note-card"><div class="note-meta"><span class="tag">'+esc(n.category||"Uncategorized")+'</span>'+(n.subcategory?'<span class="tag">'+esc(n.subcategory)+'</span>':"")+'<span>'+new Date(n.updated_at||n.created_at).toLocaleDateString("en-US")+'</span></div><h3>'+esc(n.title)+'</h3><div class="note-content">'+renderMarkdown(n.content)+'</div><div class="note-actions"><button class="mini" data-edit="'+n.id+'">Edit</button><button class="mini danger" data-delete="'+n.id+'">Delete</button></div></article>').join("")||'<p class="muted empty">No notes yet. Select “New Note” to get started.</p>';
+ $("#notes-list").innerHTML=arr.map(n=>'<article class="note-card"><div class="note-meta"><span class="tag">'+esc(n.category||"Uncategorized")+'</span>'+(n.subcategory?'<span class="tag">'+esc(n.subcategory)+'</span>':"")+'<span>'+new Date(n.updated_at||n.created_at).toLocaleDateString("en-US")+'</span></div>'+(n.title?'<h3>'+esc(n.title)+'</h3>':"")+'<div class="note-content">'+renderMarkdown(n.content)+'</div><div class="note-actions"><button class="mini" data-edit="'+n.id+'">Edit</button><button class="mini danger" data-delete="'+n.id+'">Delete</button></div></article>').join("")||'<p class="muted empty">No notes yet. Select “New Note” to get started.</p>';
 }
 function stat(a,b,c){return '<div class="stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+c+'</small></div>'}
 function renderStats(){
@@ -183,7 +183,7 @@ function renderStats(){
  $("#stats-summary").innerHTML=stat("Total Notes",total,"notes")+stat("Subcategories",categories.filter(c=>c.parent_id).length,"")+stat("Updated Today",today,"notes")+stat("Main Category",mains().length,"");
  $("#category-stats").innerHTML=mains().map(c=>{let a=notes.filter(n=>n.category===c.name);return '<div class="category-card"><strong>'+esc(c.name)+'</strong><span>'+a.length+' notes · '+subsOf(c.id).length+' Subcategory</span></div>'}).join("");
  const recent=[...notes].sort((a,b)=>new Date(b.updated_at||b.created_at)-new Date(a.updated_at||a.created_at)).slice(0,8);
- $("#recent-notes").innerHTML=recent.map(n=>'<p><b>'+esc(n.title)+'</b><span class="muted recent-meta">'+esc(n.category)+' / '+esc(n.subcategory||"No subcategory")+' · '+new Date(n.updated_at||n.created_at).toLocaleDateString("en-US")+'</span></p>').join("")||'<p class="muted">No notes yet.</p>';
+ $("#recent-notes").innerHTML=recent.map(n=>'<p>'+(n.title?'<b>'+esc(n.title)+'</b>':'<b>(Untitled)</b>')+'<span class="muted recent-meta">'+esc(n.category)+' / '+esc(n.subcategory||"No subcategory")+' · '+new Date(n.updated_at||n.created_at).toLocaleDateString("en-US")+'</span></p>').join("")||'<p class="muted">No notes yet.</p>';
 }
 function renderRelease(){$("#release-list").innerHTML=RELEASES.map(r=>'<article class="release-item"><h3>Version '+esc(r.version)+' — '+esc(r.title)+'</h3><small>'+esc(r.date)+'</small><ul>'+r.items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></article>').join("")}
 function renderCategories(){
@@ -218,7 +218,7 @@ function openEditor(id=null){
  $("#modal").hidden=false;
 }
 async function saveNote(e){
- e.preventDefault();let data=Object.fromEntries(new FormData(e.target));const firstLine=(data.content||"").split("\n").map(line=>line.trim()).find(Boolean)||"Untitled";data.title=firstLine.replace(/^#+\s*/,"").slice(0,180)||"Untitled";data.updated_at=new Date().toISOString();data.tags="";
+ e.preventDefault();let data=Object.fromEntries(new FormData(e.target));data.title=String(data.title||"").trim().slice(0,180);data.updated_at=new Date().toISOString();data.tags="";
  let q=editingId?db.from("personal_notes").update(data).eq("id",editingId):db.from("personal_notes").insert({...data,user_id:user.id});
  let {error}=await q;if(error){toast("Save failed: "+error.message);return}
  $("#modal").hidden=true;await load();toast("Note saved");
