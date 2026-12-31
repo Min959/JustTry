@@ -175,3 +175,36 @@ input::placeholder,textarea::placeholder{color:var(--muted)!important}
 .login-card h1{font-size:23px!important;line-height:1.35}.stat strong{font-size:18px!important}.review-finish h2{font-size:18px!important}.review-prompt h2{font-size:18px!important}.header-right{display:flex;align-items:center;gap:10px}
 #menu-account-tools .header-right{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}#menu-account-tools #who{display:none}
 @media(max-width:640px){header .header-right{display:none}#menu-account-tools .header-right{display:grid;width:100%}#menu-account-tools .language-switch{justify-self:start}#menu-account-tools #logout{width:100%}}
+
+
+/* Final requested compact layout refinements */
+.menu-tools{display:flex}
+@media(min-width:641px){.menu-tools{display:flex;max-width:230px;margin:12px 0 0;padding:12px 0;border-top:1px solid var(--line)}.palette-buttons{grid-template-columns:1fr 1fr}}
+.palette-buttons button{min-width:0;white-space:normal;line-height:1.25}
+.palette-buttons button.selected{box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:640px){
+  .editor-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;overflow:visible}
+  .editor-mode{display:flex;gap:4px}
+  .editor-mode .mini,.markdown-actions .mini{font-size:11px;padding:7px 6px;min-height:38px}
+  .markdown-actions{display:flex;flex-wrap:nowrap;min-width:0;overflow-x:auto;gap:4px}
+  .editor-categories{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .category-manager{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .category-manage-card{padding:8px;gap:9px}
+  .manage-head h3{font-size:13px!important;overflow-wrap:anywhere}
+  .manage-actions{display:flex;gap:4px}
+  .manage-actions .mini,.sub-manager-actions .mini{font-size:10px;padding:5px 4px;min-height:32px}
+}
+@media(max-width:380px){
+  .editor-toolbar{grid-template-columns:auto minmax(0,1fr);gap:4px}
+  .editor-mode .mini,.markdown-actions .mini{font-size:10px;padding:6px 4px}
+  .category-manager{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Keep typography consistent across the application */
+body{font-size:14px}
+p,label,select,input,textarea,.btn,.mini,.note-content{font-size:13px}
+h1,.view h1{font-size:22px!important}
+h2,.view h2{font-size:18px!important}
+h3,.view h3{font-size:15px!important}
+.reader-card h2{font-size:18px!important}
+.reader-card .note-content{font-size:13px!important}
+#fields textarea[name="content"],#fields .markdown-preview{font-size:13px!important}
