@@ -264,3 +264,23 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
  .sub-manager-actions{flex-wrap:wrap}
 }
 @media(max-width:380px){.category-manager{grid-template-columns:1fr}}
+
+
+/* Desktop palette access and ensure all reading/editing text scales */
+@media(min-width:641px){
+ .menu-tools{display:flex;flex-direction:row;align-items:center;gap:5px;max-width:none;margin:0;padding:0;border:0}
+ .menu-label{display:none}
+ .palette-buttons{display:flex;flex-wrap:nowrap;gap:3px}
+ .palette-buttons button{min-height:30px;padding:5px 6px;font-size:10px}
+}
+.view h1{font-size:calc(22px * var(--font-scale,1))!important}
+.view h2{font-size:calc(18px * var(--font-scale,1))!important}
+.view h3{font-size:calc(15px * var(--font-scale,1))!important}
+.note-card h3,.category-manage-card h3,.category-card strong{font-size:calc(14px * var(--font-scale,1))!important}
+.reader-card h2{font-size:calc(18px * var(--font-scale,1))!important}
+.reader-card .note-content,#fields textarea[name="content"],#fields .markdown-preview{font-size:calc(13px * var(--font-scale,1))!important}
+.note-content p,.reader-card .note-content p{font-size:inherit!important}
+@media(max-width:640px){
+ .menu-tools{display:flex}
+ .palette-buttons{display:flex;flex-direction:column}
+}
