@@ -140,6 +140,23 @@ function initLanguage(){
 }
 
 const $=s=>document.querySelector(s);
+let db,user,notes=[],categories=[],editingId=null,loginUsername="";
+
+const REMEMBER_USERNAME_KEY="notebook_remembered_username";
+function esc(v=""){return String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function renderMarkdown(value=""){const source=String(value||"");if(window.marked&&window.DOMPurify)return window.DOMPurify.sanitize(window.marked.parse(source,{breaks:true,gfm:true}));return esc(source).split(String.fromCharCode(10)).join("<br>");}
+function setEditorMode(mode){const input=$("#field-content"),preview=$("#field-content-preview");if(!input||!preview)return;const edit=mode==="edit";input.hidden=!edit;preview.hidden=edit;preview.innerHTML=renderMarkdown(input.value);document.querySelectorAll("[data-editor-mode]").forEach(b=>b.classList.toggle("active",b.dataset.editorMode===mode));}
+function toast(s){const e=$("#toast");e.textContent=s;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
+function clearLogin(){["password","new-password","confirm-password"].forEach(id=>{const e=$("#"+id);if(e)e.value=""});const remembered=localStorage.getItem(REMEMBER_USERNAME_KEY)||"";$("#username").value=remembered;const remember=$("#remember-username");if(remember)remember.checked=!!remembered;$("#recovery-msg").textContent="";$("#login-msg").textContent="";$("#recovery-form").hidden=true;$("#login-form").hidden=false;$("#forgot").hidden=false}
+function showLogin(){$("#app").hidden=true;$("#login").hidden=false;clearLogin();user=null}
+function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=loginUsername||user?.email||""}
+function categoryById(id){return categories.find(c=>c.id===id)}
+async function loadCategories(){
+ let {data,error}=await db.from("notebook_categories").select("*").order("sort_order").order("name");
+ if(error)throw error;
+ categories=data||[];
+}
+
 const SESSION_MAX_AGE=12*60*60*1000;
 const SESSION_KEY="men_session_started_at";
 const LOGIN_NAME_KEY="notebook_login_name";
@@ -226,7 +243,7 @@ async function saveNote(e){
 }
 async function deleteNote(id){if(!confirm("Delete this note? This action cannot be undone."))return;let {error}=await db.from("personal_notes").delete().eq("id",id);if(error){toast("Delete failed: "+error.message);return}await load();toast("Note deleted")}
 async function handleLogin(e){e.preventDefault();const button=$("#login-submit"),message=$("#login-msg"),original=button?.textContent||"Sign In";if(button){button.disabled=true;button.textContent="Signing in…"}message.textContent="Connecting…";try{if(!db)throw new Error("Login service is not ready. Please refresh the page.");await login(e)}catch(error){message.textContent="Login could not start: "+(error?.message||String(error))}finally{if(button){button.disabled=false;button.textContent=original}}}
-async function login(e){e.preventDefault();const username=$("#username").value.trim().toLowerCase(),password=$("#password").value;let sessionData;
+async function login(e){e.preventDefault();const username=$("#username").value.trim().toLowerCase(),password=$("#password").value;const remember=$("#remember-username")?.checked;if(remember&&username)localStorage.setItem(REMEMBER_USERNAME_KEY,username);else localStorage.removeItem(REMEMBER_USERNAME_KEY);let sessionData;
  if(username.includes("@")){const {data,error}=await db.auth.signInWithPassword({email:username,password});if(error){$("#login-msg").textContent="Login failed. Please check your username and password.";return}sessionData=data}
  else {if(!/^[a-z][a-z0-9._-]{2,31}$/.test(username)){$("#login-msg").textContent="Username must be 3–32 characters, start with a letter, and contain only letters, numbers, periods, underscores, or hyphens.";return}const {data,error}=await Promise.race([db.functions.invoke("login-with-username",{body:{username,password}}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("The login service timed out. Please try again.")),15000))]);if(error||!data?.access_token||!data?.refresh_token){let detail=error?.message||data?.error||"The login service did not return a session.";try{if(error?.context instanceof Response){const body=await error.context.clone().json();detail=body.msg||body.message||body.error||detail}}catch{}$("#login-msg").textContent="Login failed: "+detail;return}const {data:result,error:setError}=await db.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});if(setError||!result.session){$("#login-msg").textContent="Login failed. Please try again.";return}sessionData=result}
  localStorage.setItem(SESSION_KEY,String(Date.now()));loginUsername=username.includes("@")?"":username;if(loginUsername)localStorage.setItem(LOGIN_NAME_KEY,loginUsername);else localStorage.removeItem(LOGIN_NAME_KEY);user=sessionData.user||sessionData.session?.user;$("#password").value="";showApp();startSessionExpiry();try{await load()}catch(err){toast("Unable to load data: "+err.message)}}
@@ -259,6 +276,7 @@ async function importFile(file){
  }catch(e){toast("Import failed: "+e.message)}finally{$("#import-file").value=""}
 }
 async function init(){
+ const remembered=localStorage.getItem(REMEMBER_USERNAME_KEY)||"";$("#username").value=remembered;$("#remember-username").checked=!!remembered;
  let c=window.APP_CONFIG||{};if(!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY){$("#login-msg").textContent="Supabase is not configured. Please check config.js.";return}
  let hp=new URLSearchParams(location.hash.replace(/^#/,"")),qp=new URLSearchParams(location.search),recovery=hp.get("type")==="recovery"||qp.get("type")==="recovery";
  db=window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY);
