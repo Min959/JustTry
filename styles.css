@@ -336,3 +336,45 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
 }
 .language-switch{min-width:34px;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
 .language-toggle-label{line-height:1}
+
+
+/* Final typography and mobile menu alignment */
+@media(min-width:641px){
+  header>.brand,
+  header>.top-navigation button,
+  header>.menu-tools .palette-buttons button,
+  header>.font-size-controls button,
+  header>.header-right,
+  header>.header-right button,
+  header>.header-right #who{
+    font-size:12px!important;
+  }
+}
+@media(max-width:640px){
+  .mobile-menu{
+    left:0!important;
+    right:auto!important;
+    text-align:right!important;
+  }
+  .mobile-menu nav,
+  .mobile-menu .top-navigation,
+  .mobile-menu .menu-tools,
+  .mobile-menu .palette-buttons,
+  #menu-account-tools .header-right{
+    align-items:stretch!important;
+    text-align:right!important;
+  }
+  .mobile-menu nav button,
+  .mobile-menu .top-navigation button,
+  .mobile-menu .palette-buttons button{
+    text-align:right!important;
+    justify-content:flex-end!important;
+  }
+  #menu-account-tools .header-right{
+    justify-items:stretch!important;
+  }
+  #menu-account-tools .language-switch,
+  #menu-account-tools #logout{
+    justify-self:end!important;
+  }
+}
