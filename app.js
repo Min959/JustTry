@@ -142,6 +142,7 @@ function initLanguage(){
 const $=s=>document.querySelector(s);
 const SESSION_MAX_AGE=12*60*60*1000;
 const SESSION_KEY="men_session_started_at";
+const LOGIN_NAME_KEY="notebook_login_name";
 let sessionTimer=null;
 const DEFAULT_CATEGORIES=["Daily Life","Work & Career","Travel & Situations","Learning & Reflection"];
 const RELEASES=[{version:"1.0",date:"2026-12-31",title:"Notebook — Initial Release",items:["Established the Notebook workspace for creating, organizing, and reading personal notes.","Added main categories and subcategories, Markdown formatting, and URL link insertion.","Added category breakdown and JSON / CSV import and export.","Added four appearance palettes, adjustable text sizes, and a responsive mobile menu.","Added private username sign-in and secure cloud storage through Supabase."]}];
