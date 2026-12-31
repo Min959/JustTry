@@ -145,7 +145,6 @@ const SESSION_KEY="men_session_started_at";
 let sessionTimer=null;
 const DEFAULT_CATEGORIES=["Daily Life","Work & Career","Travel & Situations","Learning & Reflection"];
 const RELEASES=[{version:"1.0",date:"2026-12-31",title:"Notebook — Initial Release",items:["Established the Notebook workspace for creating, organizing, and reading personal notes.","Added main categories and subcategories, Markdown formatting, and URL link insertion.","Added category breakdown and JSON / CSV import and export.","Added four appearance palettes, adjustable text sizes, and a responsive mobile menu.","Added private username sign-in and secure cloud storage through Supabase."]}];
-}
 function mains(){return categories.filter(c=>!c.parent_id)}
 function subsOf(parentId){return categories.filter(c=>c.parent_id===parentId)}
 function renderFilters(){
