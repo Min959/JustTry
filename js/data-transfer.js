@@ -1,4 +1,5 @@
 /** 筆記備份、CSV 解析與匯入匯出。匯入只新增資料，不覆蓋既有筆記。 */
+const $=selector=>document.querySelector(selector);
 function downloadFile(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 export function exportJSON(notes,categories,categoryById,toast){if(notes.some(n=>typeof n.title!=="string"||typeof n.content!=="string")){toast("Export failed: invalid note data.");return}const payload={format:"my-english-notebook",version:1,exported_at:new Date().toISOString(),categories:categories.map(c=>({name:c.name,parent:categoryById(c.parent_id)?.name||null,sort_order:c.sort_order})),notes:notes.map(n=>({category:n.category,subcategory:n.subcategory,title:n.title,content:n.content,created_at:n.created_at,updated_at:n.updated_at}))};downloadFile("my-english-notebook-backup.json","application/json;charset=utf-8",JSON.stringify(payload,null,2));toast("JSON backup exported")}
 function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
