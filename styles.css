@@ -312,3 +312,27 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
 @media(max-width:380px){
   .mobile-menu{width:50vw;min-width:0;max-width:50vw}
 }
+
+
+/* Final desktop horizontal tabs and compact controls */
+@media(min-width:641px){
+  header{display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px}
+  header>.brand{flex:0 0 auto}
+  header>.top-navigation{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;flex:1 1 auto;min-width:0;gap:3px;overflow-x:auto;white-space:nowrap}
+  header>.top-navigation button{display:inline-flex!important;flex:0 0 auto;width:auto!important;min-width:max-content;text-align:center;white-space:nowrap;padding:7px 9px}
+  header>.menu-tools{display:flex!important;flex:0 0 auto;flex-direction:row!important;align-items:center;gap:5px;max-width:none;min-width:0;margin:0;padding:0;border:0}
+  header>.menu-tools .palette-buttons{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;gap:3px}
+  header>.menu-tools .palette-buttons button{width:auto;min-width:0;white-space:nowrap;padding:5px 6px;font-size:10px}
+  header>.font-size-controls{display:flex;flex:0 0 auto}
+  header>.header-right{display:flex;flex:0 0 auto;margin-left:0}
+  .font-size-label{display:none!important}
+}
+@media(max-width:640px){
+  .mobile-menu{align-items:flex-start;text-align:left}
+  .mobile-menu nav,.mobile-menu .top-navigation{align-items:flex-start!important;text-align:left!important}
+  .mobile-menu nav button,.mobile-menu .top-navigation button{text-align:left!important;justify-content:flex-start!important}
+  .font-size-label{display:none!important}
+  .palette-buttons button{font-size:12px}
+}
+.language-switch{min-width:34px;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+.language-toggle-label{line-height:1}
