@@ -399,3 +399,7 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
     letter-spacing:-.25px;
   }
 }
+
+/* Remember username control */
+.login-card .remember-username{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:2px 0 12px;font-size:12px;color:var(--muted);cursor:pointer}
+.login-card .remember-username input[type="checkbox"]{width:16px;height:16px;min-height:16px;margin:0;padding:0;accent-color:var(--accent);flex:0 0 auto}
