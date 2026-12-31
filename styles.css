@@ -441,3 +441,52 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
 @media(min-width:641px){
   header>.menu-tools .text-color-buttons{display:flex;gap:3px}
 }
+
+/* Mobile menu: anchor panel to the right, keep menu content left-aligned */
+@media(max-width:640px){
+  .mobile-menu{
+    left:auto!important;
+    right:0!important;
+    width:50vw!important;
+    min-width:0!important;
+    max-width:50vw!important;
+    text-align:left!important;
+    border-right:0!important;
+    border-left:1px solid var(--line)!important;
+    border-bottom-right-radius:0!important;
+    border-bottom-left-radius:12px!important;
+  }
+  .mobile-menu nav,
+  .mobile-menu .top-navigation,
+  .mobile-menu .menu-tools,
+  .mobile-menu .palette-buttons,
+  #menu-account-tools .header-right{
+    align-items:stretch!important;
+    text-align:left!important;
+  }
+  .mobile-menu nav button,
+  .mobile-menu .top-navigation button,
+  .mobile-menu .palette-buttons button{
+    text-align:left!important;
+    justify-content:flex-start!important;
+  }
+  .mobile-menu .menu-label{text-align:left!important}
+  .mobile-menu .palette-buttons{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    justify-content:flex-start!important;
+    gap:5px!important;
+  }
+  .mobile-menu .palette-buttons button{
+    flex:1 1 0!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    text-align:center!important;
+  }
+  .mobile-menu .text-color-buttons{justify-content:flex-start!important}
+  #menu-account-tools .language-switch,
+  #menu-account-tools #logout{justify-self:start!important}
+}
+.text-color-buttons button[data-text-color="lavender"]{display:none!important}
