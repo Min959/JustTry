@@ -174,7 +174,7 @@ function renderFilters(){
 }
 function renderNotes(){
   renderFilters();const cat=$("#category-filter").value,sub=$("#subcategory-filter").value,term=($("#notes-search")?.value||"").trim().toLocaleLowerCase();
-  const arr=notes.filter(n=>(!cat||n.category===cat)&&(!sub||n.subcategory===sub)&&(!term||[n.title,n.content].some(v=>String(v||"").toLocaleLowerCase().includes(term))));
+  const arr=notes.filter(n=>(!cat||n.category===cat)&&(!sub||n.subcategory===sub)&&(!term||[n.title,n.content,n.category,n.subcategory].some(v=>String(v||"").toLocaleLowerCase().includes(term))));
  $("#notes-list").innerHTML=arr.map(n=>'<article class="note-card"><div class="note-meta"><span class="tag">'+esc(n.category||"Uncategorized")+'</span>'+(n.subcategory?'<span class="tag">'+esc(n.subcategory)+'</span>':"")+'<span>'+new Date(n.updated_at||n.created_at).toLocaleDateString("en-US")+'</span></div>'+(n.title?'<h3>'+esc(n.title)+'</h3>':"")+'<div class="note-content">'+renderMarkdown(n.content)+'</div><div class="note-actions"><button class="mini" data-edit="'+n.id+'">Edit</button><button class="mini danger" data-delete="'+n.id+'">Delete</button></div></article>').join("")||'<p class="muted empty">No notes yet. Select “New Note” to get started.</p>';
 }
 function stat(a,b,c){return '<div class="stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+c+'</small></div>'}
