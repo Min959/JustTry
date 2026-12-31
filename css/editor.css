@@ -1,3 +1,4 @@
+/* Editor layer: note composition, Markdown tools, preview and reader presentation. */
 /* Language switch */
 .header-right{gap:10px}.language-switch{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#ffffff08;color:var(--muted);cursor:pointer;font-size:11px;font-weight:700;min-height:36px}.language-switch .language-option.active{color:var(--accent-strong)}.language-divider{color:#53647c;font-weight:400}.language-switch:hover{border-color:#526987;background:#9bb8dc14}
 @media(max-width:640px){.header-right{gap:6px}.language-switch{padding:6px 8px;font-size:10px;min-height:34px}}
