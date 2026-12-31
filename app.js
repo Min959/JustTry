@@ -119,7 +119,7 @@ function applyLanguage(root=document.body){
   if(old.placeholder===undefined)old.placeholder=el.getAttribute("placeholder")||"";
   const translated=langTranslate(old.placeholder);if(el.getAttribute("placeholder")!==translated)el.setAttribute("placeholder",translated);
  });
- document.querySelectorAll("#language-toggle").forEach(toggle=>{toggle.querySelectorAll(".language-option").forEach((el,i)=>el.classList.toggle("active",uiLanguage==="en"?i===0:i===1));toggle.setAttribute("aria-label",uiLanguage==="en"?"Switch to Traditional Chinese":"切換為英文");});
+ document.querySelectorAll("#language-toggle").forEach(toggle=>{const label=toggle.querySelector(".language-toggle-label");if(label)label.textContent=uiLanguage==="en"?"中":"En";toggle.setAttribute("aria-label",uiLanguage==="en"?"Switch to Traditional Chinese":"切換為英文");});
  document.documentElement.lang=uiLanguage==="zh-TW"?"zh-Hant":"en";
 }
 function setLanguage(lang){
