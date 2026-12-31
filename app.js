@@ -202,6 +202,16 @@ function applyNotebookPalette(key){
  document.documentElement.style.setProperty("--reader-bg",p.panel);document.documentElement.style.setProperty("--reader-text",p.text);
  localStorage.setItem("notebook_palette",key);
  document.querySelectorAll("[data-palette]").forEach(b=>b.classList.toggle("selected",b.dataset.palette===key));
+ const savedTextColor=localStorage.getItem("notebook_text_color");if(savedTextColor)applyTextColor(savedTextColor,false);
+}
+const NOTEBOOK_TEXT_COLORS={white:"#F5F5F5",blue:"#A8C7E8",mint:"#B7D7C0",cream:"#E8DCC8",lavender:"#C9B8E8"};
+function applyTextColor(key,save=true){
+ const color=NOTEBOOK_TEXT_COLORS[key];if(!color)return;
+ document.documentElement.style.setProperty("--text",color);
+ document.documentElement.style.setProperty("--reader-text",color);
+ document.documentElement.style.setProperty("--note-editor-text",color);
+ if(save)localStorage.setItem("notebook_text_color",key);
+ document.querySelectorAll("[data-text-color]").forEach(b=>b.classList.toggle("selected",b.dataset.textColor===key));
 }
 function renderReader(){
  if(!$("#reader-list"))return;
@@ -296,8 +306,10 @@ $("#mobile-menu-toggle").onclick=()=>{const open=$("#mobile-menu").classList.tog
 const headerControls=document.querySelector(".header-right"),menuAccount=$("#menu-account-tools"),navigation=$("#app-navigation"),mobileMenu=$("#mobile-menu"),fontControls=$("#font-size-controls"),fontMenu=$("#menu-font-size-tools"),menuTools=document.querySelector(".menu-tools"),header=document.querySelector("header");const moveHeaderControls=()=>{const mobile=window.matchMedia("(max-width: 640px)").matches;if(mobile){if(navigation.parentElement!==mobileMenu)mobileMenu.insertBefore(navigation,mobileMenu.firstChild);if(menuTools.parentElement!==mobileMenu)mobileMenu.appendChild(menuTools);if(headerControls.parentElement!==menuAccount)menuAccount.appendChild(headerControls);if(fontControls.parentElement!==fontMenu)fontMenu.appendChild(fontControls)}else{if(menuTools.parentElement!==header)header.appendChild(menuTools);if(navigation.parentElement!==header)header.insertBefore(navigation,menuTools);if(fontControls.parentElement!==header)header.insertBefore(fontControls,headerControls);if(headerControls.parentElement!==header)header.appendChild(headerControls)}};moveHeaderControls();window.addEventListener("resize",moveHeaderControls);
 const FONT_SIZES={medium:1,large:1.2,xxlarge:1.35};function applyFontSize(size){const key=FONT_SIZES[size]?size:"medium";document.documentElement.style.setProperty("--font-scale",FONT_SIZES[key]);localStorage.setItem("notebook_font_size",key);document.querySelectorAll("[data-font-size]").forEach(b=>b.classList.toggle("selected",b.dataset.fontSize===key))}document.querySelectorAll("[data-font-size]").forEach(b=>b.addEventListener("click",()=>applyFontSize(b.dataset.fontSize)));applyFontSize(localStorage.getItem("notebook_font_size")||"medium");
 document.querySelectorAll("[data-palette]").forEach(b=>b.addEventListener("click",()=>applyNotebookPalette(b.dataset.palette)));
+document.querySelectorAll("[data-text-color]").forEach(b=>b.addEventListener("click",()=>applyTextColor(b.dataset.textColor)));
 $("#add-main").onclick=addMain;$("#export-json").onclick=exportJSON;$("#export-csv").onclick=exportCSV;$("#import-trigger").onclick=()=>$("#import-file").click();$("#import-file").onchange=e=>{if(e.target.files[0])importFile(e.target.files[0])};
  document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const [attr,fn] of [["data-edit",openEditor],["data-delete",deleteNote],["data-add-sub",addSub],["data-rename-main",renameCategory],["data-delete-main",deleteCategory]])if(b.hasAttribute(attr)){fn(b.getAttribute(attr));return}for(const [attr,fn] of [["data-rename-selected-sub",renameCategory],["data-delete-selected-sub",deleteCategory]])if(b.hasAttribute(attr)){const select=document.querySelector('[data-sub-select="'+b.getAttribute(attr)+'"]');if(!select||!select.value){toast("Please select a subcategory first.");return}fn(select.value);return}});
 applyNotebookPalette(localStorage.getItem("notebook_palette")||"neutral");
+applyTextColor(localStorage.getItem("notebook_text_color")||"white",false);
 initLanguage();
 init().catch(error=>{const message=$("#login-msg");if(message)message.textContent="Notebook could not initialize: "+(error?.message||String(error));});
