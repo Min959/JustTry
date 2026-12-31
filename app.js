@@ -204,7 +204,7 @@ function applyNotebookPalette(key){
  document.querySelectorAll("[data-palette]").forEach(b=>b.classList.toggle("selected",b.dataset.palette===key));
  const savedTextColor=localStorage.getItem("notebook_text_color");if(savedTextColor)applyTextColor(savedTextColor,false);
 }
-const NOTEBOOK_TEXT_COLORS={white:"#F5F5F5",blue:"#A8C7E8",mint:"#B7D7C0",cream:"#E8DCC8",lavender:"#C9B8E8"};
+const NOTEBOOK_TEXT_COLORS={white:"#F5F5F5",blue:"#A8C7E8",mint:"#B7D7C0",cream:"#E8DCC8"};
 function applyTextColor(key,save=true){
  const color=NOTEBOOK_TEXT_COLORS[key];if(!color)return;
  document.documentElement.style.setProperty("--text",color);
@@ -310,6 +310,6 @@ document.querySelectorAll("[data-text-color]").forEach(b=>b.addEventListener("cl
 $("#add-main").onclick=addMain;$("#export-json").onclick=exportJSON;$("#export-csv").onclick=exportCSV;$("#import-trigger").onclick=()=>$("#import-file").click();$("#import-file").onchange=e=>{if(e.target.files[0])importFile(e.target.files[0])};
  document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;for(const [attr,fn] of [["data-edit",openEditor],["data-delete",deleteNote],["data-add-sub",addSub],["data-rename-main",renameCategory],["data-delete-main",deleteCategory]])if(b.hasAttribute(attr)){fn(b.getAttribute(attr));return}for(const [attr,fn] of [["data-rename-selected-sub",renameCategory],["data-delete-selected-sub",deleteCategory]])if(b.hasAttribute(attr)){const select=document.querySelector('[data-sub-select="'+b.getAttribute(attr)+'"]');if(!select||!select.value){toast("Please select a subcategory first.");return}fn(select.value);return}});
 applyNotebookPalette(localStorage.getItem("notebook_palette")||"neutral");
-applyTextColor(localStorage.getItem("notebook_text_color")||"white",false);
+applyTextColor(NOTEBOOK_TEXT_COLORS[localStorage.getItem("notebook_text_color")]?localStorage.getItem("notebook_text_color"):"white",false);
 initLanguage();
 init().catch(error=>{const message=$("#login-msg");if(message)message.textContent="Notebook could not initialize: "+(error?.message||String(error));});
