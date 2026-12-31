@@ -378,3 +378,16 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
     justify-self:end!important;
   }
 }
+
+/* Notebook 1.0 requested refinements */
+@media(max-width:640px){
+.mobile-menu{left:0!important;right:auto!important;text-align:left!important}
+.mobile-menu nav,.mobile-menu .top-navigation,.mobile-menu .menu-tools,.mobile-menu .palette-buttons,#menu-account-tools .header-right{align-items:stretch!important;text-align:left!important}
+.mobile-menu nav button,.mobile-menu .top-navigation button,.mobile-menu .palette-buttons button{text-align:left!important;justify-content:flex-start!important}
+.mobile-menu .palette-buttons{display:flex!important;flex-direction:column!important;align-items:flex-start!important}
+.mobile-menu .palette-buttons button{width:42px!important;min-width:42px!important;max-width:42px!important;height:38px;overflow:hidden;text-align:left!important;white-space:nowrap;padding-left:7px!important;padding-right:7px!important}
+#menu-account-tools .language-switch,#menu-account-tools #logout{justify-self:start!important}
+}
+.font-size-controls button[data-font-size="large"],.font-size-controls button[data-font-size="xxlarge"]{font-size:12px!important}
+#logout,#menu-account-tools #logout{width:auto!important;min-width:66px!important;height:34px!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important;line-height:1.2!important}
+@media(max-width:640px){#menu-account-tools #logout{width:auto!important;justify-self:start!important}}
