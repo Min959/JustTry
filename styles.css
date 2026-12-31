@@ -170,3 +170,8 @@ input::placeholder,textarea::placeholder{color:var(--muted)!important}
  .modal-card{padding:0 12px}.modal-head{margin:0 -12px;padding-left:12px;padding-right:12px}.actions{margin:0 -12px;padding-left:12px;padding-right:12px}
 }
 @media(max-width:380px){.editor-mode .mini,.markdown-actions .mini{padding:6px 5px;font-size:10px}.category-manager{grid-template-columns:1fr}}
+
+/* Final typography and account controls */
+.login-card h1{font-size:23px!important;line-height:1.35}.stat strong{font-size:18px!important}.review-finish h2{font-size:18px!important}.review-prompt h2{font-size:18px!important}.header-right{display:flex;align-items:center;gap:10px}
+#menu-account-tools .header-right{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}#menu-account-tools #who{display:none}
+@media(max-width:640px){header .header-right{display:none}#menu-account-tools .header-right{display:grid;width:100%}#menu-account-tools .language-switch{justify-self:start}#menu-account-tools #logout{width:100%}}
