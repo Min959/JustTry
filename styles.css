@@ -391,3 +391,11 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
 .font-size-controls button[data-font-size="large"],.font-size-controls button[data-font-size="xxlarge"]{font-size:12px!important}
 #logout,#menu-account-tools #logout{width:auto!important;min-width:66px!important;height:34px!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important;line-height:1.2!important}
 @media(max-width:640px){#menu-account-tools #logout{width:auto!important;justify-self:start!important}}
+
+@media(max-width:640px){
+  .mobile-menu .palette-buttons button{
+    font-size:9px!important;
+    padding:3px 2px!important;
+    letter-spacing:-.25px;
+  }
+}
