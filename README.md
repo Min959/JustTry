@@ -2,10 +2,6 @@
 
 私人英文筆記網站，使用 GitHub Pages 與 Supabase 建置。網站採用原生 JavaScript ES Modules 與 CSS，無須 Node.js、npm 或前端打包程序。
 
-- **網站**：https://min959.github.io/JustTry/
-- **原始碼**：https://github.com/Min959/JustTry
-- **主要分支**：`main`
-
 ## 功能
 
 - **私人登入**：使用自訂英文帳號與原有密碼登入；支援透過註冊 Email 寄送密碼重設連結。
