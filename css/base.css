@@ -1,3 +1,4 @@
+/* Base layer: global reset, typography, page shell and shared primitives. */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel-2:#17243a;--text:#e3eaf5;--muted:#91a0b6;--accent:#9bb8dc;--accent-strong:#bfd3ed;--line:#293950;--red:#f08b91;--field:#0d1728;--shadow:0 12px 32px #02081755}
 *{box-sizing:border-box}html{background:var(--bg);color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1b2b46 0,transparent 38%),var(--bg);color:var(--text);font:14px 'DM Sans','Noto Sans TC',sans-serif;line-height:1.7;min-height:100vh}button,input,textarea,select{font:inherit;color:inherit}[hidden]{display:none!important}button{touch-action:manipulation}
