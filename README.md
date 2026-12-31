@@ -26,3 +26,22 @@
 
 ## 其他資料庫
 筆記與分類資料表設定請參考 `supabase/schema.sql`。不要在公開 repository 放任何 secret。
+
+## Source structure
+
+The GitHub Pages frontend uses native JavaScript ES Modules and plain CSS imports. No Node.js, npm, or build step is required.
+
+- `index.html`: page structure and script/style entry points.
+- `config.js`: public Supabase URL and publishable key only.
+- `js/app.js`: application startup, shared state, data access, and event coordination.
+- `js/language.js`: English / Traditional Chinese interface translation.
+- `js/utils.js`: shared escaping, Markdown rendering, and async timeout helper.
+- `js/markdown.js`: note editor mode and Markdown toolbar actions.
+- `js/appearance.js`: theme palettes, text colors, and font-size preferences.
+- `js/data-transfer.js`: JSON/CSV backup, parsing, import, and export.
+- `css/base.css`: global styles and shared primitives.
+- `css/editor.css`: note editor and reading styles.
+- `css/layout.css`: application layout and responsive refinements.
+- `styles.css`: CSS import entry point; keep the import order intact.
+
+The frontend modules are loaded directly by the browser. Keep module imports relative and do not add secrets to `config.js`.
