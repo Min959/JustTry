@@ -10,6 +10,8 @@ import { exportJSON as exportJSONFile, exportCSV as exportCSVFile, importFile as
 
 
 const $=s=>document.querySelector(s);
+
+// 共用應用程式狀態與 Supabase 資料存取。
 let db,user,notes=[],categories=[],editingId=null,loginUsername="";
 
 const REMEMBER_USERNAME_KEY="notebook_remembered_username";
@@ -30,6 +32,7 @@ const LOGIN_NAME_KEY="notebook_login_name";
 let sessionTimer=null;
 const DEFAULT_CATEGORIES=["Daily Life","Work & Career","Travel & Situations","Learning & Reflection"];
 const RELEASES=[{version:"1.0",date:"2026-12-31",title:"Notebook — Initial Release",items:["Established the Notebook workspace for creating, organizing, and reading personal notes.","Added main categories and subcategories, Markdown formatting, and URL link insertion.","Added category breakdown and JSON / CSV import and export.","Added four appearance palettes, adjustable text sizes, and a responsive mobile menu.","Added private username sign-in and secure cloud storage through Supabase."]}];
+// 分類查詢與各頁面畫面渲染。
 function mains(){return categories.filter(c=>!c.parent_id)}
 function subsOf(parentId){return categories.filter(c=>c.parent_id===parentId)}
 function renderFilters(){
@@ -67,6 +70,7 @@ function renderReader(){
 }
 function view(id){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("active",e.id===id));document.querySelectorAll("nav [data-view]").forEach(e=>e.classList.toggle("active",e.dataset.view===id));if(id==="statistics")renderStats();if(id==="categories")renderCategories();if(id==="release")renderRelease();if(id==="reader")renderReader()}
 async function load(){await loadCategories();let {data,error}=await db.from("personal_notes").select("*").order("updated_at",{ascending:false});if(error)throw error;notes=data||[];renderNotes();renderStats();renderCategories();renderRelease();renderReader()}
+// 筆記編輯器與筆記 CRUD。
 function fillSubSelect(mainId,selected=""){
  const el=$("#field-subcategory");const subs=subsOf(mainId);
  el.innerHTML='<option value="">No Subcategory</option>'+subs.map(s=>'<option value="'+esc(s.name)+'">'+esc(s.name)+'</option>').join("");
@@ -93,6 +97,7 @@ async function saveNote(e){
  $("#modal").hidden=true;await load();toast("Note saved");
 }
 async function deleteNote(id){if(!confirm("Delete this note? This action cannot be undone."))return;let {error}=await db.from("personal_notes").delete().eq("id",id);if(error){toast("Delete failed: "+error.message);return}await load();toast("Note deleted")}
+// 登入、密碼重設與 12 小時 Session 管理。
 async function handleLogin(e){e.preventDefault();const button=$("#login-submit"),message=$("#login-msg"),original=button?.textContent||"Sign In";if(button){button.disabled=true;button.textContent="Signing in…"}message.textContent="Connecting…";try{if(!db)throw new Error("Login service is not ready. Please refresh the page.");await login(e)}catch(error){message.textContent="Login could not start: "+(error?.message||String(error))}finally{if(button){button.disabled=false;button.textContent=original}}}
 async function login(e){e.preventDefault();const username=$("#username").value.trim().toLowerCase(),password=$("#password").value;const remember=$("#remember-username")?.checked;if(remember&&username)localStorage.setItem(REMEMBER_USERNAME_KEY,username);else localStorage.removeItem(REMEMBER_USERNAME_KEY);let sessionData;
  if(username.includes("@")){const {data,error}=await db.auth.signInWithPassword({email:username,password});if(error){$("#login-msg").textContent="Login failed. Please check your username and password.";return}sessionData=data}
@@ -114,13 +119,41 @@ async function logout(expired=false){
 }
 function startSessionExpiry(){if(sessionTimer)clearInterval(sessionTimer);sessionTimer=setInterval(()=>{const started=Number(localStorage.getItem(SESSION_KEY)||0);if(!started||Date.now()-started>=SESSION_MAX_AGE)logout(true)},30000)}
 function checkSessionAge(){const started=Number(localStorage.getItem(SESSION_KEY)||0);if(!started||Date.now()-started>=SESSION_MAX_AGE){logout(true);return false}startSessionExpiry();return true}
+// 分類管理；重新命名失敗時嘗試回復分類名稱，避免資料不同步。
 async function addMain(){let name=prompt("Enter a new main category name:");if(!name||!name.trim())return;name=name.trim();if(mains().some(c=>c.name===name)){toast("Main category already exists");return}let {error}=await db.from("notebook_categories").insert({user_id:user.id,name,parent_id:null,sort_order:mains().length+1});if(error){toast("Add failed: "+error.message);return}await load();toast("Main category added")}
 async function addSub(parentId){let name=prompt("Enter a subcategory name:");if(!name||!name.trim())return;name=name.trim();if(subsOf(parentId).some(c=>c.name===name)){toast("Subcategory already exists");return}let {error}=await db.from("notebook_categories").insert({user_id:user.id,name,parent_id:parentId,sort_order:subsOf(parentId).length+1});if(error){toast("Add failed: "+error.message);return}await load();toast("Subcategory added")}
-async function renameCategory(id){let c=categoryById(id);if(!c)return;let name=prompt("Enter a new category name:",c.name);if(!name||!name.trim()||name.trim()===c.name)return;name=name.trim();let duplicate=categories.some(x=>x.parent_id===c.parent_id&&x.name===name);if(duplicate){toast("A category with this name already exists at this level");return}const old=c.name;let {error}=await db.from("notebook_categories").update({name}).eq("id",id);if(error){toast("Rename failed: "+error.message);return}if(!c.parent_id){let r=await db.from("personal_notes").update({category:name}).eq("category",old);if(r.error){toast("Category renamed, but notes could not be updated: "+r.error.message);return}}else{let r=await db.from("personal_notes").update({subcategory:name}).eq("subcategory",old).eq("category",mains().find(m=>m.id===c.parent_id)?.name);if(r.error){toast("Subcategory renamed, but notes could not be updated: "+r.error.message);return}}await load();toast("Category renamed")}
+async function renameCategory(id){
+  const category=categoryById(id);
+  if(!category)return;
+  let name=prompt("Enter a new category name:",category.name);
+  if(!name||!name.trim()||name.trim()===category.name)return;
+  name=name.trim();
+  if(categories.some(item=>item.parent_id===category.parent_id&&item.name===name)){
+    toast("A category with this name already exists at this level");return;
+  }
+  const oldName=category.name;
+  const {error}=await db.from("notebook_categories").update({name}).eq("id",id);
+  if(error){toast("Rename failed: "+error.message);return;}
+  const parentName=mains().find(item=>item.id===category.parent_id)?.name;
+  const update=category.parent_id
+    ? await db.from("personal_notes").update({subcategory:name}).eq("subcategory",oldName).eq("category",parentName)
+    : await db.from("personal_notes").update({category:name}).eq("category",oldName);
+  if(update.error){
+    // 分類與筆記分開更新；筆記更新失敗時嘗試將分類名稱回復。
+    const rollback=await db.from("notebook_categories").update({name:oldName}).eq("id",id);
+    await load();
+    if(rollback.error)toast("Notes could not be updated, and category rollback failed: "+rollback.error.message);
+    else toast("Note update failed; the category rename was reverted: "+update.error.message);
+    return;
+  }
+  await load();
+  toast("Category renamed");
+}
 async function deleteCategory(id){let c=categoryById(id);if(!c)return;if(!confirm(c.parent_id?"Delete this subcategory? Notes will be kept, but their subcategory will be cleared.":"Delete this main category? First delete its subcategories and move its notes to another category."))return;
  if(!c.parent_id){if(subsOf(id).length){toast("Please delete or move this main category’s subcategories first");return}if(notes.some(n=>n.category===c.name)){toast("This category still has notes. Move them to another category first");return}}
  else {let main=mains().find(m=>m.id===c.parent_id);let r=await db.from("personal_notes").update({subcategory:""}).eq("category",main?.name).eq("subcategory",c.name);if(r.error){toast("Could not update notes: "+r.error.message);return}}
  let {error}=await db.from("notebook_categories").delete().eq("id",id);if(error){toast("Delete failed: "+error.message);return}await load();toast("Category deleted")}
+// 初始化 Supabase、恢復登入狀態並綁定介面事件。
 async function init(){
  const remembered=localStorage.getItem(REMEMBER_USERNAME_KEY)||"";$("#username").value=remembered;$("#remember-username").checked=!!remembered;
  let c=window.APP_CONFIG||{};if(!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY){$("#login-msg").textContent="Supabase is not configured. Please check config.js.";return}
