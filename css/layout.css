@@ -524,3 +524,34 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
   #notes .notes-heading #category-filter{grid-column:1;grid-row:2;width:100%;min-width:0;}
   #notes .notes-heading #subcategory-filter{grid-column:2/4;grid-row:2;width:100%;min-width:0;}
 }
+
+
+/* Notes toolbar order and search field matching the Reading search style. */
+@media(min-width:641px){
+  #notes .notes-heading{
+    grid-template-columns:auto minmax(220px,1fr) minmax(145px,190px) minmax(145px,190px) auto;
+  }
+}
+#notes #notes-search{
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  height:44px;
+  padding:10px 12px;
+  border-radius:9px;
+  background:var(--field)!important;
+  border:1px solid var(--line)!important;
+  color:var(--text)!important;
+}
+#notes #notes-search::placeholder{color:var(--muted)!important}
+@media(max-width:640px){
+  #notes .notes-heading{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;
+  }
+  #notes .notes-heading h1{grid-column:1;grid-row:1}
+  #notes .notes-heading #notes-search{grid-column:2;grid-row:1;height:42px;min-height:42px;padding:8px 9px}
+  #notes .notes-heading #add-note{grid-column:3;grid-row:1}
+  #notes .notes-heading #category-filter{grid-column:1;grid-row:2}
+  #notes .notes-heading #subcategory-filter{grid-column:2/4;grid-row:2}
+}
