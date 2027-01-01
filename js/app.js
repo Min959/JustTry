@@ -94,10 +94,13 @@ function openEditor(id=null){
 }
 function syncEditorViewport(){
  const vv=window.visualViewport;
- const height=vv?vv.height:window.innerHeight;
- const offset=vv?vv.offsetTop:0;
+ const height=vv?Math.round(vv.height):window.innerHeight;
  document.documentElement.style.setProperty("--editor-viewport-height",height+"px");
- document.documentElement.style.setProperty("--editor-viewport-offset",offset+"px");
+}
+function closeEditor(){
+ const active=document.activeElement;
+ if(active&&typeof active.blur==="function")active.blur();
+ $("#modal").hidden=true;
 }
 window.addEventListener("resize",syncEditorViewport);
 if(window.visualViewport){
@@ -119,7 +122,7 @@ async function saveNote(e){
  e.preventDefault();let data=Object.fromEntries(new FormData(e.target));data.title=String(data.title||"").trim().slice(0,180);data.updated_at=new Date().toISOString();data.tags="";
  let q=editingId?db.from("personal_notes").update(data).eq("id",editingId):db.from("personal_notes").insert({...data,user_id:user.id});
  let {error}=await q;if(error){toast("Save failed: "+error.message);return}
- $("#modal").hidden=true;await load();toast("Note saved");
+ closeEditor();await load();toast("Note saved");
 }
 async function deleteNote(id){if(!confirm("Delete this note? This action cannot be undone."))return;let {error}=await db.from("personal_notes").delete().eq("id",id);if(error){toast("Delete failed: "+error.message);return}await load();toast("Note deleted")}
 // 登入、密碼重設與 12 小時 Session 管理。
@@ -193,7 +196,8 @@ $("#forgot").onclick=async()=>{let email=prompt("Enter the email address registe
 $("#logout").onclick=()=>logout(false);$("#add-note").onclick=()=>openEditor();
 
 
-document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.editorMode){setEditorMode(b.dataset.editorMode)}if(b.dataset.mdAction)applyMarkdownAction(b.dataset.mdAction)});$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=()=>$("#modal").hidden=true;
+document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.editorMode){setEditorMode(b.dataset.editorMode)}if(b.dataset.mdAction)applyMarkdownAction(b.dataset.mdAction)});$("#editor").addEventListener("submit",saveNote);$("#close-editor").onclick=$("#cancel-editor").onclick=closeEditor;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden)closeEditor()});
 $("#category-filter").onchange=()=>{renderFilters();renderNotes()};$("#subcategory-filter").onchange=renderNotes;
 document.querySelectorAll("nav [data-view]").forEach(b=>b.onclick=()=>{view(b.dataset.view);$("#mobile-menu").classList.remove("open");$("#mobile-menu-toggle").setAttribute("aria-expanded","false")});
 $("#mobile-menu-toggle").onclick=()=>{const open=$("#mobile-menu").classList.toggle("open");$("#mobile-menu-toggle").setAttribute("aria-expanded",String(open))};
