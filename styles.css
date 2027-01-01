@@ -1,4 +1,4 @@
 /* Notebook styles are split by responsibility. Import order preserves the original cascade. */
-@import url("./css/base.css?v=5");
-@import url("./css/editor.css?v=5");
-@import url("./css/layout.css?v=5");
+@import url("./css/base.css?v=6");
+@import url("./css/editor.css?v=6");
+@import url("./css/layout.css?v=6");
