@@ -84,45 +84,18 @@ function openEditor(id=null){
  $("#fields").innerHTML='<label>Main Category<select id="field-category" name="category" required>'+mains().map(c=>'<option value="'+esc(c.name)+'" '+(main&&c.id===main.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>Subcategory<select id="field-subcategory" name="subcategory"></select></label><input type="hidden" name="title" value="'+esc(n.title||"")+'"><label class="sr-only" for="field-content">Note content</label><textarea id="field-content" name="content" rows="9" required aria-label="Note content" placeholder="Write your notes here…">'+esc(n.content||"")+'</textarea>';
  fillSubSelect(main?.id,n.subcategory||"");
  const mainLabel=$("#fields label"),subLabel=mainLabel?.nextElementSibling;if(mainLabel&&subLabel){const group=document.createElement("div");group.className="editor-categories";mainLabel.before(group);group.append(mainLabel,subLabel)}
-  $("#field-content").insertAdjacentHTML("beforebegin",'<div class="editor-toolbar"><div class="editor-mode"><button type="button" class="mini active" data-editor-mode="edit">Edit</button><button type="button" class="mini" data-editor-mode="preview">Preview</button></div><div class="markdown-actions"><button type="button" class="mini" data-md-action="heading">Heading #</button><button type="button" class="mini" data-md-action="list">List -</button><button type="button" class="mini" data-md-action="bold">Bold **</button><button type="button" class="mini" data-md-action="url">URL</button></div></div>');
+  $("#field-content").insertAdjacentHTML("beforebegin",'<div class="editor-toolbar"><div class="editor-mode"><button type="button" class="mini active" data-editor-mode="edit">Edit</button><button type="button" class="mini" data-editor-mode="preview">Preview</button></div><div class="markdown-actions"><button type="button" class="mini" data-md-action="heading">Heading</button><button type="button" class="mini" data-md-action="list">List</button><button type="button" class="mini" data-md-action="bold">Bold</button><button type="button" class="mini" data-md-action="url">Link</button></div></div>');
   $("#field-content").insertAdjacentHTML("afterend",'<div id="field-content-preview" class="markdown-preview" hidden></div>');
   $("#field-content").addEventListener("input",()=>{if(!$("#field-content-preview").hidden)setEditorMode("preview")});
  $("#field-category").onchange=()=>{const c=mains().find(x=>x.name===$("#field-category").value);fillSubSelect(c?.id,"")};
  $("#modal").hidden=false;
-  syncEditorViewport();
   requestAnimationFrame(()=>$("#fields").scrollTop=0);
-}
-function syncEditorViewport(){
- const vv=window.visualViewport;
- const height=vv?Math.round(vv.height):window.innerHeight;
- const offset=vv?Math.round(vv.offsetTop):0;
- document.documentElement.style.setProperty("--editor-viewport-height",height+"px");
- document.documentElement.style.setProperty("--editor-viewport-offset",offset+"px");
 }
 function closeEditor(){
  const active=document.activeElement;
  if(active&&typeof active.blur==="function")active.blur();
  $("#modal").hidden=true;
 }
-window.addEventListener("resize",syncEditorViewport);
-if(window.visualViewport){
- window.visualViewport.addEventListener("resize",syncEditorViewport);
- window.visualViewport.addEventListener("scroll",syncEditorViewport);
-}
-document.addEventListener("focusin",e=>{
- if(!e.target.matches("#field-content,#field-category,#field-subcategory"))return;
- if($("#modal").hidden)return;
- syncEditorViewport();
- requestAnimationFrame(()=>{
-  const scroller=$("#fields"),field=e.target;
-  if(!scroller||!field)return;
-  const fieldRect=field.getBoundingClientRect(),scrollRect=scroller.getBoundingClientRect();
-  const keyboardInset=window.visualViewport?Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop):0;
-  const safeBottom=scrollRect.bottom-12;
-  if(fieldRect.bottom>safeBottom)scroller.scrollTop+=fieldRect.bottom-safeBottom+12;
-  else if(fieldRect.top<scrollRect.top+8)scroller.scrollTop-=scrollRect.top+8-fieldRect.top;
- });
-});
 async function saveNote(e){
  e.preventDefault();let data=Object.fromEntries(new FormData(e.target));data.title=String(data.title||"").trim().slice(0,180);data.updated_at=new Date().toISOString();data.tags="";
  let q=editingId?db.from("personal_notes").update(data).eq("id",editingId):db.from("personal_notes").insert({...data,user_id:user.id});
