@@ -436,3 +436,5 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
   #modal #fields{flex:1 1 0%;min-height:0;}
   #modal .actions{flex-shrink:0;position:relative;z-index:5;}
 }
+
+@media(max-width:640px){#modal:not([hidden]){top:0!important;}}
