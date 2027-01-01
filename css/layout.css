@@ -426,3 +426,13 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
  .actions{position:relative!important;bottom:auto!important;display:grid!important;grid-template-columns:1fr 1.2fr;flex:0 0 auto!important;gap:8px!important;margin:0 -12px!important;padding:10px 12px max(10px,env(safe-area-inset-bottom))!important;background:var(--panel)!important;border-top:1px solid var(--line)}
  .actions .btn{width:100%;min-height:46px}
 }
+
+
+/* Mobile editor recovery: keep controls reachable when the virtual keyboard changes viewport. */
+@media(max-width:640px){
+  #modal:not([hidden]){display:block!important;}
+  #modal .modal-card{height:var(--editor-viewport-height,100dvh)!important;max-height:var(--editor-viewport-height,100dvh)!important;}
+  #modal .modal-head{flex-shrink:0;position:relative;}
+  #modal #fields{flex:1 1 0%;min-height:0;}
+  #modal .actions{flex-shrink:0;position:relative;z-index:5;}
+}
