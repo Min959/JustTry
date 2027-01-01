@@ -438,3 +438,9 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
 }
 
 @media(max-width:640px){#modal:not([hidden]){top:0!important;}}
+
+
+/* Critical: hidden must win over mobile modal display overrides. */
+@media(max-width:640px){
+  #modal[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+}
