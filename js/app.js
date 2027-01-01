@@ -95,7 +95,9 @@ function openEditor(id=null){
 function syncEditorViewport(){
  const vv=window.visualViewport;
  const height=vv?Math.round(vv.height):window.innerHeight;
+ const offset=vv?Math.round(vv.offsetTop):0;
  document.documentElement.style.setProperty("--editor-viewport-height",height+"px");
+ document.documentElement.style.setProperty("--editor-viewport-offset",offset+"px");
 }
 function closeEditor(){
  const active=document.activeElement;
@@ -112,10 +114,13 @@ document.addEventListener("focusin",e=>{
  if($("#modal").hidden)return;
  syncEditorViewport();
  requestAnimationFrame(()=>{
-  const scroller=$("#fields"),field=e.target,rect=field.getBoundingClientRect();
-  const visibleBottom=(window.visualViewport?.height||window.innerHeight)-115;
-  if(rect.bottom>visibleBottom)scroller.scrollTop+=rect.bottom-visibleBottom+18;
-  else if(rect.top<12)scroller.scrollTop-=12-rect.top;
+  const scroller=$("#fields"),field=e.target;
+  if(!scroller||!field)return;
+  const fieldRect=field.getBoundingClientRect(),scrollRect=scroller.getBoundingClientRect();
+  const keyboardInset=window.visualViewport?Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop):0;
+  const safeBottom=scrollRect.bottom-12;
+  if(fieldRect.bottom>safeBottom)scroller.scrollTop+=fieldRect.bottom-safeBottom+12;
+  else if(fieldRect.top<scrollRect.top+8)scroller.scrollTop-=scrollRect.top+8-fieldRect.top;
  });
 });
 async function saveNote(e){
