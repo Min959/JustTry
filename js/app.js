@@ -81,7 +81,7 @@ function openEditor(id=null){
  editingId=id;let n=notes.find(x=>x.id===id)||{};
  $("#modal-title").textContent=id?"Edit Note":"New Note";
  const main=mains().find(c=>c.name===(n.category||""))||mains()[0];
- $("#fields").innerHTML='<label>Main Category<select id="field-category" name="category" required>'+mains().map(c=>'<option value="'+esc(c.name)+'" '+(main&&c.id===main.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>Subcategory<select id="field-subcategory" name="subcategory"></select></label><input type="hidden" name="title" value="'+esc(n.title||"")+'"><label>Note Content<textarea id="field-content" name="content" rows="9" required placeholder="Write your notes here…">'+esc(n.content||"")+'</textarea></label>';
+ $("#fields").innerHTML='<label>Main Category<select id="field-category" name="category" required>'+mains().map(c=>'<option value="'+esc(c.name)+'" '+(main&&c.id===main.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>Subcategory<select id="field-subcategory" name="subcategory"></select></label><input type="hidden" name="title" value="'+esc(n.title||"")+'"><label class="sr-only" for="field-content">Note content</label><textarea id="field-content" name="content" rows="9" required aria-label="Note content" placeholder="Write your notes here…">'+esc(n.content||"")+'</textarea></label>';
  fillSubSelect(main?.id,n.subcategory||"");
  const mainLabel=$("#fields label"),subLabel=mainLabel?.nextElementSibling;if(mainLabel&&subLabel){const group=document.createElement("div");group.className="editor-categories";mainLabel.before(group);group.append(mainLabel,subLabel)}
   $("#field-content").insertAdjacentHTML("beforebegin",'<div class="editor-toolbar"><div class="editor-mode"><button type="button" class="mini active" data-editor-mode="edit">Edit</button><button type="button" class="mini" data-editor-mode="preview">Preview</button></div><div class="markdown-actions"><button type="button" class="mini" data-md-action="heading">Heading #</button><button type="button" class="mini" data-md-action="list">List -</button><button type="button" class="mini" data-md-action="bold">Bold **</button><button type="button" class="mini" data-md-action="url">URL</button></div></div>');
@@ -89,7 +89,32 @@ function openEditor(id=null){
   $("#field-content").addEventListener("input",()=>{if(!$("#field-content-preview").hidden)setEditorMode("preview")});
  $("#field-category").onchange=()=>{const c=mains().find(x=>x.name===$("#field-category").value);fillSubSelect(c?.id,"")};
  $("#modal").hidden=false;
+  syncEditorViewport();
+  requestAnimationFrame(()=>$("#fields").scrollTop=0);
 }
+function syncEditorViewport(){
+ const vv=window.visualViewport;
+ const height=vv?vv.height:window.innerHeight;
+ const offset=vv?vv.offsetTop:0;
+ document.documentElement.style.setProperty("--editor-viewport-height",height+"px");
+ document.documentElement.style.setProperty("--editor-viewport-offset",offset+"px");
+}
+window.addEventListener("resize",syncEditorViewport);
+if(window.visualViewport){
+ window.visualViewport.addEventListener("resize",syncEditorViewport);
+ window.visualViewport.addEventListener("scroll",syncEditorViewport);
+}
+document.addEventListener("focusin",e=>{
+ if(!e.target.matches("#field-content,#field-category,#field-subcategory"))return;
+ if($("#modal").hidden)return;
+ syncEditorViewport();
+ requestAnimationFrame(()=>{
+  const scroller=$("#fields"),field=e.target,rect=field.getBoundingClientRect();
+  const visibleBottom=(window.visualViewport?.height||window.innerHeight)-115;
+  if(rect.bottom>visibleBottom)scroller.scrollTop+=rect.bottom-visibleBottom+18;
+  else if(rect.top<12)scroller.scrollTop-=12-rect.top;
+ });
+});
 async function saveNote(e){
  e.preventDefault();let data=Object.fromEntries(new FormData(e.target));data.title=String(data.title||"").trim().slice(0,180);data.updated_at=new Date().toISOString();data.tags="";
  let q=editingId?db.from("personal_notes").update(data).eq("id",editingId):db.from("personal_notes").insert({...data,user_id:user.id});
