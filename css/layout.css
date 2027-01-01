@@ -392,3 +392,37 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
   .notes-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
   .notes-filters select{width:100%;min-width:0}
 }
+
+
+/* Verified Notes and mobile editor layout overrides */
+.notes-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.notes-heading-main{display:grid;grid-template-columns:auto minmax(260px,420px);align-items:center;gap:16px;flex:1;min-width:0}
+.notes-heading-main h1{margin:4px 0 8px;white-space:nowrap}
+.notes-heading-main #notes-search{display:block;width:100%;min-width:0;max-width:420px;height:44px;min-height:44px;padding:10px 13px}
+.notes-heading>.btn{flex:0 0 auto;width:auto}
+@media(max-width:640px){
+ .notes-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+ .notes-heading-main{grid-template-columns:auto minmax(0,1fr);gap:8px;width:100%}
+ .notes-heading-main h1{font-size:20px!important;margin:0;white-space:nowrap}
+ .notes-heading-main #notes-search{width:100%;max-width:none;min-width:0;height:42px;min-height:42px;padding:8px 9px;font-size:12px}
+ .notes-heading>.btn{width:auto;min-width:0;min-height:42px;padding:7px 9px;white-space:nowrap;font-size:11px}
+ .notes-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .notes-filters select{width:100%;min-width:0}
+ .category-manager{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ .category-manage-card{width:100%;min-width:0}
+ .category-manage-card .manage-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+ .category-manage-card .manage-head>div:first-child{flex:1;min-width:0}
+ .category-manage-card .manage-actions{display:flex;flex-direction:row;flex-wrap:nowrap;flex:0 0 auto;gap:5px}
+ .category-manage-card .manage-actions .mini{white-space:nowrap}
+ .modal{position:fixed!important;top:var(--editor-viewport-offset,0px)!important;right:0!important;bottom:auto!important;left:0!important;width:100%!important;height:var(--editor-viewport-height,100dvh)!important;max-height:var(--editor-viewport-height,100dvh)!important;padding:0!important;display:block!important;overflow:hidden!important}
+ .modal-card{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:0 12px!important;overflow:hidden!important;border:0!important;border-radius:0!important}
+ .modal-head{position:relative!important;top:auto!important;flex:0 0 auto!important;margin:0 -12px!important;padding:12px!important}
+ #fields{display:grid!important;grid-template-columns:minmax(0,1fr);flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;padding:12px 0 20px!important;scroll-padding-block:16px 24px}
+ #fields>label.sr-only{display:block!important;position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+ #fields textarea[name="content"]{display:block;width:100%;flex:0 0 auto;height:calc(9 * 1.8em + 30px)!important;min-height:calc(9 * 1.8em + 30px)!important;max-height:calc(9 * 1.8em + 30px)!important;resize:none!important;overflow-y:auto!important;scroll-margin:16px 0 24px}
+ .editor-toolbar{position:relative!important;top:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;margin:0!important;padding:8px 0!important}
+ .editor-mode{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+ .markdown-actions{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%;padding-bottom:4px}
+ .actions{position:relative!important;bottom:auto!important;display:grid!important;grid-template-columns:1fr 1.2fr;flex:0 0 auto!important;gap:8px!important;margin:0 -12px!important;padding:10px 12px max(10px,env(safe-area-inset-bottom))!important;background:var(--panel)!important;border-top:1px solid var(--line)}
+ .actions .btn{width:100%;min-height:46px}
+}
