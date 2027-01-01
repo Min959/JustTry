@@ -444,3 +444,47 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
 @media(max-width:640px){
   #modal[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important;}
 }
+
+
+/* Keep the mobile editor backdrop full-screen while the virtual keyboard is open.
+   The editor card itself remains sized to the visible viewport. */
+@media(max-width:640px){
+  #modal:not([hidden]){
+    position:fixed!important;
+    inset:0!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    bottom:0!important;
+    overflow:hidden!important;
+  }
+  #modal:not([hidden]) .modal-card{
+    height:var(--editor-viewport-height,100dvh)!important;
+    max-height:var(--editor-viewport-height,100dvh)!important;
+  }
+}
+
+/* Desktop Reading toolbar: title, search, category and subcategory in one row. */
+@media(min-width:641px){
+  #reader .reader-controls{
+    display:grid;
+    grid-template-columns:auto minmax(220px,1fr) minmax(170px,210px) minmax(170px,210px);
+    align-items:center;
+    gap:10px;
+    margin:0 0 18px;
+  }
+  #reader .reader-controls h1{
+    margin:0 8px 0 0;
+    white-space:nowrap;
+  }
+  #reader .reader-controls input,
+  #reader .reader-controls select{
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    padding:10px 12px;
+  }
+}
+@media(max-width:640px){
+  #reader .reader-controls h1{grid-column:1/-1;margin:0 0 2px;}
+}
