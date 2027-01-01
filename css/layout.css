@@ -667,3 +667,43 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
     white-space:nowrap!important;
   }
 }
+
+
+/* Login screen: always use the Nature palette, independent of the app palette. */
+#login.login{
+  background:
+    radial-gradient(ellipse at 18% 8%,#29382f 0%,transparent 48%),
+    #17211D!important;
+  color:#D7E2DA!important;
+}
+#login .login-card{
+  background:linear-gradient(145deg,#29382f 0%,#202c25 58%,#1c2821 100%)!important;
+  border:1px solid #3b5144!important;
+  color:#D7E2DA!important;
+  box-shadow:0 18px 48px #07110b99!important;
+}
+#login .login-card h1,
+#login .login-card h2{color:#F1F7F2!important}
+#login .login-card label{color:#D7E2DA!important}
+#login .login-card input:not([type="checkbox"]){
+  background:#1c2821!important;
+  border:1px solid #3b5144!important;
+  color:#D7E2DA!important;
+}
+#login .login-card input:not([type="checkbox"])::placeholder{color:#91A197!important}
+#login .login-card input:not([type="checkbox"]):focus{
+  border-color:#91B5A0!important;
+  box-shadow:0 0 0 3px #91B5A022!important;
+}
+#login .login-card input[type="checkbox"]{accent-color:#91B5A0}
+#login .login-card .btn.primary{
+  background:#91B5A0!important;
+  border-color:#91B5A0!important;
+  color:#17211D!important;
+}
+#login .login-card .btn.primary:hover{
+  background:#C5E0CD!important;
+  border-color:#C5E0CD!important;
+}
+#login .login-card .text-btn{color:#C5E0CD!important}
+#login .login-card .muted{color:#91A197!important}
