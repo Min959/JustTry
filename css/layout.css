@@ -555,3 +555,42 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
   #notes .notes-heading #category-filter{grid-column:1;grid-row:2}
   #notes .notes-heading #subcategory-filter{grid-column:2/4;grid-row:2}
 }
+
+
+/* Final mobile editor layout: six compact controls on one continuous row. */
+@media(max-width:640px){
+  #modal:not([hidden]) .editor-toolbar{
+    display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    align-items:center!important;justify-content:flex-start!important;gap:5px!important;
+    width:100%;min-width:0;overflow-x:auto!important;overflow-y:hidden!important;
+    white-space:nowrap;padding:7px 0!important;scrollbar-width:none;
+  }
+  #modal:not([hidden]) .editor-toolbar::-webkit-scrollbar{display:none}
+  #modal:not([hidden]) .editor-mode,
+  #modal:not([hidden]) .markdown-actions{
+    display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;
+    align-items:center!important;gap:4px!important;min-width:max-content!important;
+    overflow:visible!important;padding:0!important;
+  }
+  #modal:not([hidden]) .editor-mode .mini,
+  #modal:not([hidden]) .markdown-actions .mini{
+    display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+    justify-content:center!important;width:auto!important;min-width:0!important;
+    min-height:32px!important;height:32px!important;padding:5px 7px!important;
+    margin:0!important;font-size:11px!important;line-height:1!important;white-space:nowrap!important;
+  }
+  #modal:not([hidden]) .editor-categories{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:8px!important;align-items:end!important;
+  }
+  #modal:not([hidden]) .editor-categories label{
+    display:flex!important;flex-direction:column!important;min-width:0!important;gap:5px!important;
+  }
+  #modal:not([hidden]) .editor-categories select{width:100%!important;min-width:0!important}
+  #modal:not([hidden]){top:var(--editor-viewport-offset,0px)!important;height:var(--editor-viewport-height,100dvh)!important;}
+}
+@media(max-width:380px){
+  #modal:not([hidden]) .editor-toolbar{gap:3px!important}
+  #modal:not([hidden]) .editor-mode .mini,
+  #modal:not([hidden]) .markdown-actions .mini{padding:5px 5px!important;font-size:10px!important}
+}
