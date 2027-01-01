@@ -1,6 +1,6 @@
-# My English Notebook
+# My Notebook
 
-私人英文筆記網站，使用 GitHub Pages 與 Supabase 建置。網站採用原生 JavaScript ES Modules 與 CSS，無須 Node.js、npm 或前端打包程序。
+私人筆記網站，使用 GitHub Pages 與 Supabase 建置。網站採用原生 JavaScript ES Modules 與 CSS，無須 Node.js、npm 或前端打包程序。
 
 ## 功能
 
