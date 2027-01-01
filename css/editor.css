@@ -85,3 +85,46 @@ nav{gap:5px}nav button{font-size:13px;padding:13px 12px}
   .header-right{gap:4px}
   .language-switch{padding:6px}
 }
+
+
+/* Mobile note editor and compact horizontal category controls */
+#fields textarea[name="content"]{
+  height:calc(9 * 1.8em + 28px);
+  min-height:calc(9 * 1.8em + 28px);
+  max-height:calc(9 * 1.8em + 28px);
+  resize:none!important;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+#fields{scroll-padding-bottom:180px;-webkit-overflow-scrolling:touch}
+#fields textarea[name="content"]{scroll-margin-top:14px;scroll-margin-bottom:180px}
+@media(max-width:640px){
+  .notes-heading{display:flex;flex-direction:row;align-items:center;gap:8px}
+  .notes-heading-main{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;flex:1;min-width:0}
+  .notes-heading-main h1{margin:0;white-space:nowrap}
+  .notes-heading-main #notes-search{width:100%;min-width:0;max-width:none;min-height:42px;padding:8px 10px;font-size:13px}
+  .notes-heading>.btn{flex:0 0 auto;width:auto;min-height:42px;padding:7px 10px;white-space:nowrap}
+  .notes-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notes-filters select{min-width:0;width:100%}
+  .editor-categories{display:grid;grid-template-columns:1fr;gap:8px}
+  .editor-categories label{display:grid;grid-template-columns:minmax(100px,.75fr) minmax(0,1.25fr);align-items:center;gap:8px}
+  .editor-categories label select{width:100%;min-width:0}
+  .category-manage-card .manage-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:7px}
+  .category-manage-card .manage-head>div:first-child{min-width:0;flex:1}
+  .category-manage-card .manage-head h3{overflow-wrap:anywhere}
+  .category-manage-card .manage-actions{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:4px}
+  .category-manage-card .sub-manager{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+  .category-manage-card .sub-manager select{min-width:0;width:100%}
+  .category-manage-card .sub-manager-actions{display:flex;flex-direction:column;gap:2px;flex-wrap:nowrap}
+  .category-manage-card .sub-manager-actions .mini{white-space:nowrap;font-size:10px;padding:3px 4px;min-height:29px}
+  #fields textarea[name="content"]{height:calc(9 * 1.8em + 28px);min-height:calc(9 * 1.8em + 28px);max-height:calc(9 * 1.8em + 28px);resize:none!important;overflow-y:auto}
+}
+@media(max-width:380px){
+  .notes-heading{gap:5px}
+  .notes-heading-main{gap:6px}
+  .notes-heading>.btn{font-size:11px;padding:6px 7px}
+  .editor-categories label{grid-template-columns:minmax(86px,.7fr) minmax(0,1.3fr)}
+  .category-manage-card .sub-manager{grid-template-columns:1fr}
+  .category-manage-card .sub-manager-actions{flex-direction:row;flex-wrap:wrap}
+}
