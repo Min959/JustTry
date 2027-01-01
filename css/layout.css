@@ -380,3 +380,15 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
   background:var(--note-editor-bg,var(--field))!important;
   color:var(--note-editor-text,var(--text))!important;
 }
+
+
+/* Notes search sits beside its heading; keep the mobile filter row for categories only. */
+@media(max-width:640px){
+  .notes-heading{display:flex;flex-direction:row;align-items:center;gap:8px}
+  .notes-heading-main{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;flex:1;min-width:0}
+  .notes-heading-main h1{margin:4px 0 8px;white-space:nowrap}
+  .notes-heading-main #notes-search{width:100%;min-width:0;max-width:none;min-height:42px;padding:8px 10px}
+  .notes-heading>.btn{flex:0 0 auto;width:auto;min-height:42px;padding:7px 10px;white-space:nowrap}
+  .notes-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notes-filters select{width:100%;min-width:0}
+}
