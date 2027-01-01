@@ -594,3 +594,76 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
   #modal:not([hidden]) .editor-mode .mini,
   #modal:not([hidden]) .markdown-actions .mini{padding:5px 5px!important;font-size:10px!important}
 }
+
+
+/* Stable mobile editor: keep the dialog anchored; let only its fields scroll. */
+@media(max-width:640px){
+  body:has(#modal:not([hidden])){
+    position:fixed!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+  #modal:not([hidden]){
+    position:fixed!important;
+    inset:0!important;
+    width:100%!important;
+    height:100vh!important;
+    height:100svh!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+    transform:none!important;
+  }
+  #modal:not([hidden]) .modal-card{
+    position:relative!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    overflow:hidden!important;
+    transform:none!important;
+  }
+  #modal:not([hidden]) #fields{
+    min-height:0!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch;
+    scroll-behavior:auto!important;
+  }
+  #modal:not([hidden]) .editor-toolbar{
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    gap:5px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    white-space:nowrap!important;
+  }
+  #modal:not([hidden]) .editor-mode,
+  #modal:not([hidden]) .markdown-actions{
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-wrap:nowrap!important;
+    gap:4px!important;
+    min-width:max-content!important;
+    overflow:visible!important;
+  }
+  #modal:not([hidden]) .editor-mode .mini,
+  #modal:not([hidden]) .markdown-actions .mini{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    min-height:34px!important;
+    height:34px!important;
+    padding:6px 8px!important;
+    font-size:11px!important;
+    white-space:nowrap!important;
+  }
+}
