@@ -733,3 +733,28 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
 }
 .note-expand-toggle:hover{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:var(--accent)}
 .note-expand-toggle:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+
+
+/* Soft, playful note-card action row shared by Notes and Reading. */
+.note-card-actions{
+  display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;
+  gap:8px;width:100%;margin:10px 0 2px;
+}
+.note-action-btn{
+  display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;
+  gap:5px;min-width:0;min-height:34px;padding:6px 12px;
+  border:1px solid var(--line);border-radius:999px;
+  background:var(--panel-2);color:var(--text);
+  font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;
+  cursor:pointer;transition:transform .16s ease,background .16s ease,border-color .16s ease;
+}
+.note-action-btn:hover{transform:translateY(-1px);background:var(--field);border-color:var(--accent)}
+.note-action-btn:active{transform:scale(.97)}
+.note-action-btn.expand-action{background:color-mix(in srgb,var(--accent) 16%,var(--panel));border-color:color-mix(in srgb,var(--accent) 48%,var(--line));color:var(--accent-strong)}
+.note-action-btn.edit-action{background:color-mix(in srgb,#91B5A0 11%,var(--panel));border-color:color-mix(in srgb,#91B5A0 34%,var(--line))}
+.note-action-btn.delete-action{background:color-mix(in srgb,#D98F9A 10%,var(--panel));border-color:color-mix(in srgb,#D98F9A 36%,var(--line));color:#E5AAB2}
+.note-action-btn:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+@media(max-width:380px){
+  .note-card-actions{gap:5px}
+  .note-action-btn{flex:1 1 0;padding:6px 5px;font-size:10px;gap:3px}
+}
