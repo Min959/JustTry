@@ -89,9 +89,9 @@ nav{gap:5px}nav button{font-size:13px;padding:13px 12px}
 
 /* Mobile note editor and compact horizontal category controls */
 #fields textarea[name="content"]{
-  height:calc(9 * 1.8em + 30px);
-  min-height:calc(9 * 1.8em + 30px);
-  max-height:calc(9 * 1.8em + 30px);
+  height:calc(12 * 1.8em + 30px);
+  min-height:calc(12 * 1.8em + 30px);
+  max-height:calc(12 * 1.8em + 30px);
   resize:none!important;
   overflow-y:auto;
   overscroll-behavior:contain;
@@ -118,7 +118,7 @@ nav{gap:5px}nav button{font-size:13px;padding:13px 12px}
   .category-manage-card .sub-manager select{min-width:0;width:100%}
   .category-manage-card .sub-manager-actions{display:flex;flex-direction:column;gap:2px;flex-wrap:nowrap}
   .category-manage-card .sub-manager-actions .mini{white-space:nowrap;font-size:10px;padding:3px 4px;min-height:29px}
-  #fields textarea[name="content"]{height:calc(9 * 1.8em + 30px);min-height:calc(9 * 1.8em + 30px);max-height:calc(9 * 1.8em + 30px);resize:none!important;overflow-y:auto}
+  #fields textarea[name="content"]{height:calc(12 * 1.8em + 30px);min-height:calc(12 * 1.8em + 30px);max-height:calc(12 * 1.8em + 30px);resize:none!important;overflow-y:auto}
 }
 @media(max-width:380px){
   .notes-heading{gap:5px}
@@ -137,9 +137,9 @@ nav{gap:5px}nav button{font-size:13px;padding:13px 12px}
 /* Note editor stability: consistent nine-line field on desktop and mobile. */
 #fields textarea[name="content"]{
   box-sizing:border-box;
-  height:calc(9 * 1.8em + 30px)!important;
-  min-height:calc(9 * 1.8em + 30px)!important;
-  max-height:calc(9 * 1.8em + 30px)!important;
+  height:calc(12 * 1.8em + 30px)!important;
+  min-height:calc(12 * 1.8em + 30px)!important;
+  max-height:calc(12 * 1.8em + 30px)!important;
   line-height:1.8!important;
   resize:none!important;
   overflow-y:auto!important;
@@ -208,3 +208,11 @@ nav{gap:5px}nav button{font-size:13px;padding:13px 12px}
   .editor-categories label{font-size:12px}
   .editor-mode .mini,.markdown-actions .mini{padding:6px 7px;font-size:11px}
 }
+
+
+/* Keep Main Category and Subcategory side by side; provide a larger writing area. */
+.editor-categories{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important;align-items:end!important}
+.editor-categories label{display:flex!important;flex-direction:column!important;min-width:0!important;gap:6px!important}
+.editor-categories select{width:100%!important;min-width:0!important}
+#fields textarea[name="content"]{height:calc(12 * 1.8em + 30px)!important;min-height:calc(12 * 1.8em + 30px)!important;max-height:calc(12 * 1.8em + 30px)!important}
+@media(max-width:380px){.editor-categories{gap:6px!important}}
