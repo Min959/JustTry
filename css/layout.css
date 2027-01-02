@@ -707,3 +707,29 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
 }
 #login .login-card .text-btn{color:#C5E0CD!important}
 #login .login-card .muted{color:#91A197!important}
+
+
+/* Notes and Reading cards: show three lines until each card is expanded. */
+.note-card .note-content.is-collapsed,
+.reader-card .note-content.is-collapsed{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  line-clamp:3;
+  overflow:hidden;
+}
+.note-card .note-content.is-expanded,
+.reader-card .note-content.is-expanded{
+  display:block;
+  -webkit-line-clamp:unset;
+  line-clamp:unset;
+  overflow:visible;
+}
+.note-expand-toggle{
+  display:inline-flex;align-items:center;justify-content:center;min-height:32px;
+  margin:7px 0 10px;padding:5px 11px;border:1px solid var(--line);
+  border-radius:7px;background:transparent;color:var(--accent-strong);
+  font-size:12px;font-weight:600;cursor:pointer;
+}
+.note-expand-toggle:hover{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:var(--accent)}
+.note-expand-toggle:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
