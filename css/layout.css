@@ -419,7 +419,7 @@ p,label,select,input,textarea,.btn,.mini,.note-content{font-size:calc(13px * var
  .modal-head{position:relative!important;top:auto!important;flex:0 0 auto!important;margin:0 -12px!important;padding:12px!important}
  #fields{display:grid!important;grid-template-columns:minmax(0,1fr);flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;padding:12px 0 20px!important;scroll-padding-block:16px 24px}
  #fields>label.sr-only{display:block!important;position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
- #fields textarea[name="content"]{display:block;width:100%;flex:0 0 auto;height:calc(9 * 1.8em + 30px)!important;min-height:calc(9 * 1.8em + 30px)!important;max-height:calc(9 * 1.8em + 30px)!important;resize:none!important;overflow-y:auto!important;scroll-margin:16px 0 24px}
+ #fields textarea[name="content"]{display:block;width:100%;flex:0 0 auto;height:calc(12 * 1.8em + 30px)!important;min-height:calc(12 * 1.8em + 30px)!important;max-height:calc(12 * 1.8em + 30px)!important;resize:none!important;overflow-y:auto!important;scroll-margin:16px 0 24px}
  .editor-toolbar{position:relative!important;top:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;margin:0!important;padding:8px 0!important}
  .editor-mode{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
  .markdown-actions{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%;padding-bottom:4px}
