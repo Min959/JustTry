@@ -4,7 +4,7 @@
  */
 import { esc, renderMarkdown, withTimeout } from "./utils.js?v=1";
 import { initLanguage } from "./language.js?v=1";
-import { setEditorMode, applyMarkdownAction } from "./markdown.js?v=1";
+import { setEditorMode, applyMarkdownAction } from "./markdown.js?v=2";
 import { initAppearance } from "./appearance.js?v=1";
 import { exportJSON as exportJSONFile, exportCSV as exportCSVFile, importFile as importNotebookFile } from "./data-transfer.js?v=1";
 
@@ -84,7 +84,7 @@ function openEditor(id=null){
  $("#fields").innerHTML='<label>Main Category<select id="field-category" name="category" required>'+mains().map(c=>'<option value="'+esc(c.name)+'" '+(main&&c.id===main.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>Subcategory<select id="field-subcategory" name="subcategory"></select></label><input type="hidden" name="title" value="'+esc(n.title||"")+'"><label class="sr-only" for="field-content">Note content</label><textarea id="field-content" name="content" rows="9" required aria-label="Note content" placeholder="Write your notes here…">'+esc(n.content||"")+'</textarea>';
  fillSubSelect(main?.id,n.subcategory||"");
  const mainLabel=$("#fields label"),subLabel=mainLabel?.nextElementSibling;if(mainLabel&&subLabel){const group=document.createElement("div");group.className="editor-categories";mainLabel.before(group);group.append(mainLabel,subLabel)}
-  $("#field-content").insertAdjacentHTML("beforebegin",'<div class="editor-toolbar"><div class="editor-mode"><button type="button" class="mini active" data-editor-mode="edit">Edit</button><button type="button" class="mini" data-editor-mode="preview">Preview</button></div><div class="markdown-actions"><button type="button" class="mini" data-md-action="heading">Heading</button><button type="button" class="mini" data-md-action="list">List</button><button type="button" class="mini" data-md-action="bold">Bold</button><button type="button" class="mini" data-md-action="url">Link</button></div></div>');
+  $("#field-content").insertAdjacentHTML("beforebegin",'<div class="editor-toolbar"><div class="editor-mode"><button type="button" class="mini active" data-editor-mode="edit">Edit</button><button type="button" class="mini" data-editor-mode="preview">Preview</button></div><div class="markdown-actions"><button type="button" class="mini" data-md-action="list">List</button><button type="button" class="mini" data-md-action="bold">Bold</button><button type="button" class="mini" data-md-action="url">Link</button></div></div>');
   $("#field-content").insertAdjacentHTML("afterend",'<div id="field-content-preview" class="markdown-preview" hidden></div>');
   $("#field-content").addEventListener("input",()=>{if(!$("#field-content-preview").hidden)setEditorMode("preview")});
  $("#field-category").onchange=()=>{const c=mains().find(x=>x.name===$("#field-category").value);fillSubSelect(c?.id,"")};
